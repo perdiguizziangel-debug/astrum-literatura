@@ -1,0 +1,32 @@
+:root {
+  --bg-obsidian: #0d0b10;
+  --gold-accent: #e5b84b;
+  --violet-royal: #7c3aed;
+  --house-phoenix: #991b1b;
+  --house-hipocampus: #1d4ed8;
+  --house-unicornius: #ca8a04;
+  --house-vipera: #15803d;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-obsidian);
+  color: #f8fafc;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.astrum-hourglass-frame {
+  border: 2px solid rgba(229, 184, 75, 0.45);
+  border-radius: 16px;
+  padding: 16px;
+  background: rgba(15, 12, 24, 0.85);
+}
+
+@keyframes astrumOrbit {
+  from { transform: rotate(0deg) translateX(46px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(46px) rotate(-360deg); }
+}
+
+.director-orbit-star {
+  animation: astrumOrbit 9s linear infinite;
+}

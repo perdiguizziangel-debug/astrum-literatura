@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRUM — Escuela Martín Güemes</title>
+  <link rel="stylesheet" href="./src/styles/theme.css" />
+</head>
+<body>
+  <main id="app" style="max-width:780px;margin:40px auto;padding:24px;">
+    <h1>ASTRUM</h1>
+    <p>Repositorio base preparado para GitHub + Vercel + Supabase.</p>
+    <p id="status">Verificando configuración de Supabase...</p>
+  </main>
+  <script type="module">
+    import { isSupabaseConfigured, SUPABASE_CONFIG } from "./src/lib/supabaseClient.js";
+    const el = document.getElementById("status");
+    if (isSupabaseConfigured()) {
+      el.textContent = `Conectado a ${SUPABASE_CONFIG.url} (bucket: ${SUPABASE_CONFIG.mediaBucket}).`;
+    } else {
+      el.textContent = `URL lista (${SUPABASE_CONFIG.url}). Completá SUPABASE_ANON_KEY en src/lib/supabaseClient.js o en las variables de Vercel.`;
+    }
+  </script>
+</body>
+</html>
