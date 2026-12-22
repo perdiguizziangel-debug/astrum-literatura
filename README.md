@@ -15,4 +15,4 @@ Paquete listo para subir a GitHub (`astrum-literatura`) y desplegar en Vercel co
 ## Cómo subir a GitHub
 1. Descomprimí `astrum-literatura-v1.zip` en una carpeta de tu computadora.
 2. En tu repositorio `astrum-literatura` en GitHub, hacé clic en **Add file -> Upload files** y arrastrá el contenido de la carpeta `astrum-literatura` (respetando `src/` y `supabase/`).
-3. Completá `SUPABASE_ANON_KEY` en `src/lib/supabaseClient.js` (o cargá las variables de entorno en Vercel).
+3. Completá `SUPABASE_ANON_KEY` en `src/lib/supabaseClient.js` (o cargá las variables de entorno en Vercel). 
