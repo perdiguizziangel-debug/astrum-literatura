@@ -1,291 +1,2343 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASTRUM — Escuela Martín Güemes</title>
+  <title>ASTRUM — Gamificación Literaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            title: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            astrum: {
+              border: 'rgba(212, 175, 55, 0.28)',
+              gold: '#eab308',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0b0d12;
-      --panel: #131722;
-      --panel-2: #191f2e;
-      --line: rgba(255, 255, 255, 0.1);
-      --text: #eef1f7;
-      --muted: #9aa4b8;
-      --accent: #c9a86a;
-      --ok: #38c172;
-      --warn: #e5a93c;
-      --phoenix: #e05a47;
-      --hipocampus: #3b82f6;
-      --unicornius: #a855f7;
-      --vipera: #10b981;
-    }
-
-    * { box-sizing: border-box; }
+    /* Temas dinámicos mágicos según Casa o Rol de Dirección */
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #171c2b 0%, var(--bg) 55%);
-      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      color: #f3f4f6;
       min-height: 100vh;
+      margin: 0;
+      transition: background 0.6s ease;
+    }
+    body.theme-default {
+      background: radial-gradient(circle at 20% 0%, #24193d 0%, #0d0a14 55%, #07050a 100%);
+    }
+    body.theme-phoenix {
+      background: radial-gradient(circle at 18% 0%, #5c1118 0%, #24070b 52%, #0d0305 100%);
+    }
+    body.theme-hipocampus {
+      background: radial-gradient(circle at 18% 0%, #0d325c 0%, #07162b 52%, #030914 100%);
+    }
+    body.theme-unicornius {
+      background: radial-gradient(circle at 18% 0%, #5c4208 0%, #241904 52%, #0d0902 100%);
+    }
+    body.theme-vipera {
+      background: radial-gradient(circle at 18% 0%, #0b4728 0%, #051f12 52%, #020c07 100%);
+    }
+    body.theme-director {
+      background: radial-gradient(circle at 18% 0%, #3b1761 0%, #170929 52%, #090412 100%);
     }
 
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 60px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px;
+    /* Tarjetas con estética oscura elegante y bordes dorados / violetas */
+    .gold-card {
+      background: linear-gradient(160deg, rgba(22, 17, 30, 0.90), rgba(11, 8, 16, 0.94));
+      border: 1px solid rgba(212, 175, 55, 0.30);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 224, 130, 0.08);
     }
-    .brand h1 { margin: 0; font-size: 1.65rem; letter-spacing: 0.12em; }
-    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--panel); border: 1px solid var(--line);
-      padding: 8px 12px; border-radius: 999px; font-size: 0.85rem;
+    .violet-card {
+      background: linear-gradient(160deg, rgba(30, 18, 48, 0.90), rgba(14, 9, 24, 0.94));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(216, 180, 254, 0.08);
     }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
-    .dot.ok { background: var(--ok); }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: 14px; padding: 16px;
+    /* Animación suave de las llamas de las 5 velas */
+    @keyframes candleFlicker {
+      0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.95; }
+      50% { transform: scaleY(1.08) translateY(-1px); opacity: 0.78; }
     }
-    .house-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .house-name { font-weight: 700; font-size: 1.05rem; }
-    .pill { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-    .score { font-size: 1.6rem; font-weight: 800; margin: 6px 0 10px; }
-    .bar-bg { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; transition: width 0.35s ease; }
-
-    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    button, select, input {
-      font: inherit; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--panel-2); color: var(--text); padding: 9px 12px;
+    .candle-flame {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: candleFlicker 2.2s ease-in-out infinite;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #111; border-color: transparent; }
 
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 5px; }
-    input, select { width: 100%; }
-    .log {
-      margin-top: 12px; font-size: 0.88rem; color: var(--muted);
-      background: var(--panel-2); padding: 10px 12px; border-radius: 10px;
-      max-height: 170px; overflow-y: auto;
+    /* Órbita de estrella dorada alrededor del avatar del Director */
+    @keyframes orbitStar {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .log div { padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
-    .log div:last-child { border-bottom: 0; }
+    .orbit-ring {
+      animation: orbitStar 6.5s linear infinite;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(10, 8, 16, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.38); border-radius: 999px; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <h1>ASTRUM</h1>
-        <p>Escuela Martín Güemes · Gamificación Literaria (4.º, 5.º y 6.º año)</p>
-      </div>
-      <div class="badge" id="statusBadge">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Verificando Supabase…</span>
-      </div>
-    </header>
+<body class="theme-default antialiased selection:bg-amber-500/30 selection:text-amber-100">
 
-    <section class="grid-4" id="housesGrid"></section>
+  <!-- Contenedor principal de la app -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
 
-    <section class="grid-2">
-      <div class="card">
-        <h2>Asistencia QR / Registro rápido</h2>
-        <label for="studentCode">Legajo o código QR del alumno</label>
-        <input id="studentCode" placeholder="Ej.: MG-5A-014" />
+  <!-- Contenedor de notificaciones flotantes (Toast) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-        <label for="courseSelect">Curso y orientación</label>
-        <select id="courseSelect">
-          <option value="4° Arte">4.º año — Arte</option>
-          <option value="4° Naturales">4.º año — Naturales</option>
-          <option value="5° Economía">5.º año — Economía</option>
-          <option value="6° Arte">6.º año — Arte</option>
-          <option value="6° Naturales">6.º año — Naturales</option>
-        </select>
+  <!-- Contenedor de modales -->
+  <div id="modal-root"></div>
 
-        <label for="houseSelect">Casa asignada</label>
-        <select id="houseSelect">
-          <option value="Phoenix">Phoenix</option>
-          <option value="Hipocampus">Hipocampus</option>
-          <option value="Unicornius">Unicornius</option>
-          <option value="Vipera">Vipera</option>
-        </select>
+  <script>
+    /*************************************************************************
+     * CONFIGURACIÓN, CONSTANTES Y DATOS INICIALES (CLAVE: astrum_v4_data)
+     *************************************************************************/
+    const STORAGE_KEY = 'astrum_v4_data';
+    const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
-        <div class="btn-row">
-          <button class="primary" id="registerBtn">Registrar +10 pts</button>
-          <button id="resetDemoBtn">Reiniciar relojes locales</button>
-        </div>
-        <div class="log" id="activityLog"></div>
-      </div>
-
-      <div class="card">
-        <h2>Trivia literaria del día</h2>
-        <p id="triviaPrompt" style="margin-top:0; color:var(--muted);">
-          En <em>La historia sin fin</em>, ¿qué objeto permite a Bastián nombrar a la Emperatriz Infantil?
-        </p>
-        <div class="btn-row" id="triviaOptions"></div>
-        <p id="triviaFeedback" style="margin-top:12px; font-weight:600;"></p>
-        <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;" />
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-          Proyecto: <strong>astrum-martin-guemes</strong> · Bucket: <strong>astrum-media</strong>.
-          Los puntajes locales se guardan en este navegador y pueden sincronizarse con tu tabla de Supabase.
-        </p>
-      </div>
-    </section>
-  </div>
-
-  <script type="module">
-    import { SUPABASE_CONFIG, isSupabaseConfigured } from "./src/lib/supabaseClient.js";
-
-    const STORAGE_KEY = "astrum_mg_state_v1";
+    // Las 4 Casas en orden estricto de izquierda a derecha
     const HOUSES = [
-      { id: "Phoenix", color: "var(--phoenix)", lema: "Renacer" },
-      { id: "Hipocampus", color: "var(--hipocampus)", lema: "Marea" },
-      { id: "Unicornius", color: "var(--unicornius)", lema: "Visión" },
-      { id: "Vipera", color: "var(--vipera)", lema: "Astucia" }
+      { id: 'phoenix', name: 'Phoenix', color: '#ef4444', sandLight: '#f87171', sandDark: '#b91c1c', badgeBg: 'bg-red-500/20 border-red-500/50 text-red-300', icon: '🔥', motto: 'Coraje y Renacimiento' },
+      { id: 'hipocampus', name: 'Hipocampus', color: '#38bdf8', sandLight: '#38bdf8', sandDark: '#0369a1', badgeBg: 'bg-sky-500/20 border-sky-500/50 text-sky-300', icon: '🌊', motto: 'Sabiduría y Profundidad' },
+      { id: 'unicornius', name: 'Unicornius', color: '#facc15', sandLight: '#fde047', sandDark: '#a16207', badgeBg: 'bg-amber-500/20 border-amber-500/50 text-amber-300', icon: '✨', motto: 'Nobleza e Ingenio' },
+      { id: 'vipera', name: 'Vipera', color: '#22c55e', sandLight: '#4ade80', sandDark: '#15803d', badgeBg: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300', icon: '🐍', motto: 'Astucia y Elocuencia' },
+    ];
+    const HOUSE_MAP = Object.fromEntries(HOUSES.map(h => [h.id, h]));
+
+    // 8 avatares literarios predefinidos
+    const AVATAR_PRESETS = [
+      { id: 'av1', label: 'Pluma Dorada', emoji: '🪶', bg: 'from-amber-700 to-yellow-950' },
+      { id: 'av2', label: 'Búho Sabio', emoji: '🦉', bg: 'from-sky-700 to-slate-900' },
+      { id: 'av3', label: 'Dragón Lector', emoji: '🐉', bg: 'from-emerald-700 to-green-950' },
+      { id: 'av4', label: 'Fénix Ígneo', emoji: '🔥', bg: 'from-red-700 to-rose-950' },
+      { id: 'av5', label: 'Libro Arcano', emoji: '📖', bg: 'from-purple-700 to-indigo-950' },
+      { id: 'av6', label: 'Hechicero', emoji: '🧙', bg: 'from-violet-700 to-slate-950' },
+      { id: 'av7', label: 'Astrólogo', emoji: '🌙', bg: 'from-indigo-700 to-blue-950' },
+      { id: 'av8', label: 'Corona Real', emoji: '👑', bg: 'from-amber-600 to-stone-900' },
     ];
 
-    const defaultState = () => ({
-      scores: { Phoenix: 120, Hipocampus: 110, Unicornius: 135, Vipera: 105 },
-      logs: ["Sistema iniciado para Escuela Martín Güemes."]
-    });
+    // 4 compañeros de viaje para el perfil
+    const COMPANIONS = [
+      { id: 'c1', name: 'Búho Astral', emoji: '🦉', desc: 'Guardián de los pergaminos nocturnos.' },
+      { id: 'c2', name: 'Zorro de Fuego', emoji: '🦊', desc: 'Astuto compañero de lectura.' },
+      { id: 'c3', name: 'Gato de Biblioteca', emoji: '🐈‍⬛', desc: 'Silencioso protector de estantes.' },
+      { id: 'c4', name: 'Dragón de Tinta', emoji: '🐲', desc: 'Pequeña criatura nacida de metáforas.' },
+    ];
+
+    // 9 Logros e Insignias
+    const ACHIEVEMENTS = [
+      { key: 'desafio', title: 'Desafío del Director', icon: '🎯', note: '10/20/30/40/50 seguidos' },
+      { key: 'acertijo', title: 'Acertijo Diario', icon: '❓', note: '10/20/30/40/50 seguidos' },
+      { key: 'asistencia', title: 'Asistencia', icon: '📅', note: '10/20/30/40/50 seguidos' },
+      { key: 'griego', title: 'Alfabeto Griego', icon: 'Ω', note: 'Nivel indicado por Dirección' },
+      { key: 'participante', title: 'Participante Activo', icon: '🗳️', note: 'Votar 10/20/30/40/50 seguidos' },
+      { key: 'animal', title: 'Animal Friendly', icon: '🐾', note: 'Cuidar mascota del mes' },
+      { key: 'botanico', title: 'Botánico', icon: '🌿', note: 'Cuidar planta del mes' },
+      { key: 'felicitador', title: 'Felicitador', icon: '🎂', note: 'Felicitar cumpleaños' },
+      { key: 'hechicero', title: 'Hechicero', icon: '✨', note: 'Hechizos al 1° intento' },
+    ];
+
+    // 3 preguntas del test de asignación de Casa
+    const SORTING_QUESTIONS = [
+      {
+        q: 'Al abrir un libro misterioso, ¿qué te atrae primero?',
+        options: [
+          { text: 'Una batalla épica donde el héroe renace de sus cenizas.', house: 'phoenix' },
+          { text: 'Un océano oculto lleno de secretos antiguos.', house: 'hipocampus' },
+          { text: 'Una leyenda luminosa sobre honor y sabiduría.', house: 'unicornius' },
+          { text: 'Un enigma psicológico repleto de astucia.', house: 'vipera' },
+        ]
+      },
+      {
+        q: '¿Qué cualidad valoras más en un personaje literario?',
+        options: [
+          { text: 'La valentía inquebrantable.', house: 'phoenix' },
+          { text: 'La curiosidad y el conocimiento profundo.', house: 'hipocampus' },
+          { text: 'La nobleza de espíritu y la justicia.', house: 'unicornius' },
+          { text: 'La elocuencia y la estrategia.', house: 'vipera' },
+        ]
+      },
+      {
+        q: '¿Cuál sería tu lugar ideal para leer?',
+        options: [
+          { text: 'Junto a una chimenea encendida en invierno.', house: 'phoenix' },
+          { text: 'En la orilla tranquila del mar al atardecer.', house: 'hipocampus' },
+          { text: 'En un jardín dorado bajo la luz de la tarde.', house: 'unicornius' },
+          { text: 'En una biblioteca antigua y silenciosa.', house: 'vipera' },
+        ]
+      }
+    ];
+
+    // Alfabeto griego minúsculo
+    const GREEK_ALPHABET = [
+      { letter: 'α', name: 'alfa', used: true },
+      { letter: 'β', name: 'beta', used: true },
+      { letter: 'γ', name: 'gamma', used: false },
+      { letter: 'δ', name: 'delta', used: false },
+      { letter: 'ε', name: 'épsilon', used: false },
+      { letter: 'ζ', name: 'zeta', used: false },
+      { letter: 'η', name: 'eta', used: false },
+      { letter: 'θ', name: 'theta', used: false },
+      { letter: 'ι', name: 'iota', used: false },
+      { letter: 'κ', name: 'kappa', used: false },
+      { letter: 'λ', name: 'lambda', used: false },
+      { letter: 'μ', name: 'mu', used: false },
+      { letter: 'ν', name: 'nu', used: false },
+      { letter: 'ξ', name: 'xi', used: false },
+      { letter: 'ο', name: 'ómicron', used: false },
+      { letter: 'π', name: 'pi', used: false },
+      { letter: 'ρ', name: 'rho', used: false },
+      { letter: 'σ', name: 'sigma', used: false },
+      { letter: 'τ', name: 'tau', used: false },
+      { letter: 'υ', name: 'ípsilon', used: false },
+      { letter: 'φ', name: 'fi', used: false },
+      { letter: 'χ', name: 'ji', used: false },
+      { letter: 'ψ', name: 'psi', used: false },
+      { letter: 'ω', name: 'omega', used: false },
+    ];
+
+    const DIRECTOR_RUBRICS = [
+      { key: 'energia', label: 'ENERGÍA' },
+      { key: 'alegria', label: 'ALEGRÍA' },
+      { key: 'perfume', label: 'PERFUME' },
+      { key: 'outfit', label: 'OUTFIT' },
+      { key: 'amabilidad', label: 'AMABILIDAD' },
+      { key: 'paciencia', label: 'PACIENCIA' },
+    ];
+
+    function emptyStreaks() {
+      return {
+        desafio: 0, acertijo: 0, asistencia: 0, griego: 0,
+        participante: 0, animal: 0, botanico: 0, felicitador: 0, hechicero: 0
+      };
+    }
+
+    function createInitialState() {
+      const todayBirthday = TODAY_ISO;
+      return {
+        cycle: 1,
+        currentUserId: null,
+        activeTab: 'salon',
+        directorAvatarUrl: '',
+        directorPoints: 40,
+        directorVotesCount: 4,
+        directorTotals: { energia: 36, alegria: 38, perfume: 34, outfit: 35, amabilidad: 39, paciencia: 36 },
+        houses: {
+          phoenix: { rawPoints: 180, balancedPoints: 180 },
+          hipocampus: { rawPoints: 155, balancedPoints: 155 },
+          unicornius: { rawPoints: 140, balancedPoints: 140 },
+          vipera: { rawPoints: 165, balancedPoints: 165 },
+        },
+        pet: {
+          name: 'Fénix Bebé Ignis',
+          story: 'Nacido entre los pergaminos antiguos de la biblioteca, se fortalece con cada lectura compartida.',
+          emoji: '🦊',
+          imageUrl: ''
+        },
+        plant: {
+          name: 'Mandrágora Literaria',
+          story: 'Florece cuando los estudiantes riegan su ingenio con metáforas y versos.',
+          emoji: '🌿',
+          imageUrl: ''
+        },
+        riddle: {
+          prompt: '«En un lugar de la Mancha, de cuyo nombre no quiero acordarme...» ¿Cómo se llamaba originalmente el hidalgo antes de autonombrarse Don Quijote?',
+          mode: 'text', // 'text' | 'options'
+          answer: 'Alonso Quijano',
+          options: ['Alonso Quijano', 'Sancho Panza', 'Rodrigo Díaz', 'Lazarillo de Tormes'],
+          correctIndex: 0
+        },
+        challenge: {
+          prompt: '¿Qué figura literaria consiste en atribuir cualidades humanas a objetos inanimados o animales?',
+          answer: 'Personificación'
+        },
+        spell: {
+          description: 'Encantamiento iluminador que hace brotar una luz brillante en la punta de la varita para disipar la oscuridad en la biblioteca.',
+          answer: 'Lumos'
+        },
+        greekIndex: 2, // γ (gamma)
+        greekList: JSON.parse(JSON.stringify(GREEK_ALPHABET)),
+        announcements: [
+          {
+            id: 'a1',
+            tag: 'Apertura de Ciclo',
+            date: '21 dic 2026',
+            title: '¡Bienvenidos al Gran Salón de Astrum!',
+            body: 'Las cuatro Casas —Phoenix, Hipocampus, Unicornius y Vipera— compiten en equilibrio. Completen sus desafíos diarios para sumar puntos y obtener insignias.'
+          }
+        ],
+        users: [
+          {
+            id: 'u_admin',
+            firstName: 'Director',
+            lastName: 'de Astrum',
+            email: 'director@escuelamartinguemes.com',
+            password: 'admin',
+            role: 'admin',
+            house: 'phoenix',
+            course: '',
+            division: '',
+            birthday: '1988-05-12',
+            wandWood: 'Ébano Celestial',
+            wandCore: 'Pluma de Fénix',
+            points: 0,
+            avatarType: 'preset',
+            avatarPreset: 'av8',
+            avatarUrl: '',
+            companionId: 'c1',
+            needsSorting: false,
+            streaks: emptyStreaks(),
+            daily: {},
+            history: [],
+            cyclesArchive: []
+          },
+          {
+            id: 'u_p1',
+            firstName: 'Valentina',
+            lastName: 'Gómez',
+            email: 'gomez.valentina@escuelamartinguemes.com',
+            password: '123',
+            role: 'alumno',
+            house: 'phoenix',
+            course: '4°',
+            division: 'A',
+            birthday: todayBirthday,
+            wandWood: 'Arce Dorado',
+            wandCore: 'Fibra de Corazón de Fénix',
+            points: 180,
+            avatarType: 'preset',
+            avatarPreset: 'av4',
+            avatarUrl: '',
+            companionId: 'c2',
+            needsSorting: false,
+            streaks: { desafio: 11, acertijo: 9, asistencia: 12, griego: 4, participante: 8, animal: 7, botanico: 6, felicitador: 3, hechicero: 5 },
+            daily: {},
+            history: [{ date: TODAY_ISO, text: 'Asistencia presencial', pts: 10 }],
+            cyclesArchive: []
+          },
+          {
+            id: 'u_p2',
+            firstName: 'Mateo',
+            lastName: 'Fernández',
+            email: 'fernandez.mateo@escuelamartinguemes.com',
+            password: '123',
+            role: 'alumno',
+            house: 'hipocampus',
+            course: '3°',
+            division: 'B',
+            birthday: '2010-08-22',
+            wandWood: 'Sauce Marino',
+            wandCore: 'Escama de Hipocampo',
+            points: 155,
+            avatarType: 'preset',
+            avatarPreset: 'av2',
+            avatarUrl: '',
+            companionId: 'c1',
+            needsSorting: false,
+            streaks: { desafio: 6, acertijo: 8, asistencia: 9, griego: 3, participante: 5, animal: 4, botanico: 4, felicitador: 2, hechicero: 4 },
+            daily: {},
+            history: [],
+            cyclesArchive: []
+          },
+          {
+            id: 'u_p3',
+            firstName: 'Sofía',
+            lastName: 'López',
+            email: 'lopez.sofia@escuelamartinguemes.com',
+            password: '123',
+            role: 'alumno',
+            house: 'unicornius',
+            course: '5°',
+            division: 'C',
+            birthday: '2009-11-04',
+            wandWood: 'Fresno Luminoso',
+            wandCore: 'Crin de Unicornio',
+            points: 140,
+            avatarType: 'preset',
+            avatarPreset: 'av1',
+            avatarUrl: '',
+            companionId: 'c3',
+            needsSorting: false,
+            streaks: { desafio: 5, acertijo: 7, asistencia: 8, griego: 2, participante: 6, animal: 5, botanico: 5, felicitador: 2, hechicero: 3 },
+            daily: {},
+            history: [],
+            cyclesArchive: []
+          },
+          {
+            id: 'u_p4',
+            firstName: 'Lucas',
+            lastName: 'Martínez',
+            email: 'martinez.lucas@escuelamartinguemes.com',
+            password: '123',
+            role: 'alumno',
+            house: 'vipera',
+            course: '2°',
+            division: 'D',
+            birthday: '2011-03-14',
+            wandWood: 'Roble Esmeralda',
+            wandCore: 'Colmillo de Vipera',
+            points: 165,
+            avatarType: 'preset',
+            avatarPreset: 'av3',
+            avatarUrl: '',
+            companionId: 'c4',
+            needsSorting: false,
+            streaks: { desafio: 8, acertijo: 6, asistencia: 10, griego: 3, participante: 7, animal: 6, botanico: 5, felicitador: 1, hechicero: 4 },
+            daily: {},
+            history: [],
+            cyclesArchive: []
+          },
+          {
+            id: 'u_part1',
+            firstName: 'Laura',
+            lastName: 'Gómez',
+            email: 'gomez.laura@familia.com',
+            password: '123',
+            role: 'participante',
+            house: 'unicornius',
+            course: '',
+            division: '',
+            birthday: '1983-07-19',
+            wandWood: 'Cedro Antiguo',
+            wandCore: 'Polvo de Estrella',
+            points: 95,
+            avatarType: 'preset',
+            avatarPreset: 'av5',
+            avatarUrl: '',
+            companionId: 'c2',
+            needsSorting: false,
+            streaks: { desafio: 4, acertijo: 5, asistencia: 2, griego: 1, participante: 6, animal: 5, botanico: 4, felicitador: 2, hechicero: 2 },
+            daily: {},
+            history: [],
+            cyclesArchive: []
+          }
+        ]
+      };
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
+        if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed, scores: { ...defaultState().scores, ...(parsed.scores || {}) } };
-      } catch {
-        return defaultState();
+        if (!parsed || !Array.isArray(parsed.users) || !parsed.houses) return createInitialState();
+        return parsed;
+      } catch (e) {
+        return createInitialState();
       }
     }
 
     let state = loadState();
+    let tempSortingAnswers = [];
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function addLog(msg) {
-      const time = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-      state.logs = [`[${time}] ${msg}`, ...state.logs].slice(0, 25);
-      saveState();
-      renderLogs();
-    }
-
-    function renderHouses() {
-      const grid = document.getElementById("housesGrid");
-      const maxVal = Math.max(200, ...Object.values(state.scores));
-      grid.innerHTML = HOUSES.map((h) => {
-        const pts = state.scores[h.id] ?? 0;
-        const pct = Math.min(100, Math.round((pts / maxVal) * 100));
-        return `
-          <div class="card">
-            <div class="house-head">
-              <span class="house-name">${h.id}</span>
-              <span class="pill">${h.lema}</span>
-            </div>
-            <div class="score">${pts} pts</div>
-            <div class="bar-bg">
-              <div class="bar-fill" style="width:${pct}%; background:${h.color};"></div>
-            </div>
-            <div class="btn-row">
-              <button data-house="${h.id}" data-delta="5">+5</button>
-              <button data-house="${h.id}" data-delta="15">+15</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      grid.querySelectorAll("button[data-house]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const house = btn.dataset.house;
-          const delta = Number(btn.dataset.delta);
-          state.scores[house] = (state.scores[house] || 0) + delta;
-          saveState();
-          addLog(`+${delta} pts para ${house} (reloj manual).`);
-          renderHouses();
-        });
-      });
-    }
-
-    function renderLogs() {
-      document.getElementById("activityLog").innerHTML =
-        state.logs.map((line) => `<div>${line}</div>`).join("");
-    }
-
-    function renderTrivia() {
-      const options = [
-        { label: "AURYN", correct: true },
-        { label: "El espejo de Erised", correct: false },
-        { label: "La brújula dorada", correct: false }
-      ];
-      const box = document.getElementById("triviaOptions");
-      const fb = document.getElementById("triviaFeedback");
-      box.innerHTML = "";
-      options.forEach((opt) => {
-        const b = document.createElement("button");
-        b.textContent = opt.label;
-        b.addEventListener("click", () => {
-          const house = document.getElementById("houseSelect").value;
-          if (opt.correct) {
-            state.scores[house] = (state.scores[house] || 0) + 10;
-            saveState();
-            renderHouses();
-            fb.style.color = "var(--ok)";
-            fb.textContent = `¡Correcto! +10 pts sumados a ${house}.`;
-            addLog(`Trivia acertada: +10 pts a ${house}.`);
-          } else {
-            fb.style.color = "var(--warn)";
-            fb.textContent = "Casi: revisá el medallón de Fantasía.";
-          }
-        });
-        box.appendChild(b);
-      });
-    }
-
-    document.getElementById("registerBtn").addEventListener("click", () => {
-      const code = document.getElementById("studentCode").value.trim() || "SIN-LEGAJO";
-      const course = document.getElementById("courseSelect").value;
-      const house = document.getElementById("houseSelect").value;
-      state.scores[house] = (state.scores[house] || 0) + 10;
-      saveState();
-      renderHouses();
-      addLog(`Asistencia ${code} (${course}) → +10 pts a ${house}.`);
-      document.getElementById("studentCode").value = "";
-    });
-
-    document.getElementById("resetDemoBtn").addEventListener("click", () => {
-      state = defaultState();
-      saveState();
-      renderHouses();
-      renderLogs();
-    });
-
-    function checkSupabaseStatus() {
-      const dot = document.getElementById("statusDot");
-      const text = document.getElementById("statusText");
-      const configured = typeof isSupabaseConfigured === "function" && isSupabaseConfigured();
-      if (configured && SUPABASE_CONFIG?.url) {
-        dot.classList.add("ok");
-        text.textContent = `Conectado · ${SUPABASE_CONFIG.mediaBucket || "astrum-media"}`;
-      } else {
-        text.textContent = "Modo local · revisar supabaseClient.js";
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('El almacenamiento local está lleno (prueba con una imagen más liviana).', 'red');
       }
     }
 
-    checkSupabaseStatus();
-    renderHouses();
-    renderLogs();
-    renderTrivia();
+    function getCurrentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeText(str) {
+      return String(str ?? '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function ensureDaily(user) {
+      if (!user.daily) user.daily = {};
+      if (!user.daily[TODAY_ISO]) {
+        user.daily[TODAY_ISO] = {
+          present: false,
+          riddleDone: false,
+          challengeDone: false,
+          spellAttempts: 0,
+          spellDone: false,
+          greekDone: false,
+          petFed: false,
+          petPetted: false,
+          petRewarded: false,
+          plantWatered: false,
+          plantPruned: false,
+          plantRewarded: false,
+          directorVoted: false,
+          congratulated: []
+        };
+      }
+      return user.daily[TODAY_ISO];
+    }
+
+    function applyTheme() {
+      const user = getCurrentUser();
+      const body = document.body;
+      body.classList.remove('theme-default', 'theme-phoenix', 'theme-hipocampus', 'theme-unicornius', 'theme-vipera', 'theme-director');
+      if (!user) {
+        body.classList.add('theme-default');
+      } else if (user.role === 'admin') {
+        body.classList.add('theme-director');
+      } else {
+        body.classList.add(`theme-${user.house || 'phoenix'}`);
+      }
+    }
+
+    /*************************************************************************
+     * COMPRESIÓN Y REDIMENSIONADO AUTOMÁTICO DE IMÁGENES (<canvas>)
+     *************************************************************************/
+    function compressAndResizeImage(file, maxDim = 320, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('El archivo no es una imagen válida.'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            let dataUrl = '';
+            let format = 'WebP';
+            try {
+              dataUrl = canvas.toDataURL('image/webp', quality);
+              if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                format = 'JPEG';
+              }
+            } catch (e) {
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+              format = 'JPEG';
+            }
+
+            // Estimar tamaño final en KB
+            const base64Len = dataUrl.length - (dataUrl.indexOf(',') + 1);
+            const approxBytes = Math.round((base64Len * 3) / 4);
+            const sizeKB = Math.max(1, Math.round(approxBytes / 1024));
+            resolve({ dataUrl, sizeKB, width: w, height: h, format });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /*************************************************************************
+     * UTILIDADES: SONIDO BIIIP, ZODÍACO, EQUILIBRIO Y RACHAS
+     *************************************************************************/
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (e) {
+        // Silencioso si el navegador bloquea el audio
+      }
+    }
+
+    function showToast(msg, tone = 'gold') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        gold: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+        green: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        red: 'bg-red-950/95 border-red-400/60 text-red-100',
+        violet: 'bg-violet-950/95 border-violet-400/60 text-violet-100',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl transition-all duration-300 ${styles[tone] || styles.gold}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function getZodiacSign(dateObj = new Date()) {
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return { name: 'Aries', symbol: '♈', elem: 'Fuego' };
+      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return { name: 'Tauro', symbol: '♉', elem: 'Tierra' };
+      if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return { name: 'Géminis', symbol: '♊', elem: 'Aire' };
+      if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return { name: 'Cáncer', symbol: '♋', elem: 'Agua' };
+      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return { name: 'Leo', symbol: '♌', elem: 'Fuego' };
+      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return { name: 'Virgo', symbol: '♍', elem: 'Tierra' };
+      if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return { name: 'Libra', symbol: '♎', elem: 'Aire' };
+      if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return { name: 'Escorpio', symbol: '♏', elem: 'Agua' };
+      if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return { name: 'Sagitario', symbol: '♐', elem: 'Fuego' };
+      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return { name: 'Capricornio', symbol: '♑', elem: 'Tierra' };
+      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return { name: 'Acuario', symbol: '♒', elem: 'Aire' };
+      return { name: 'Piscis', symbol: '♓', elem: 'Agua' };
+    }
+
+    // Algoritmo de equilibrio por cantidad de Alumnos (solo los Alumnos suman a los relojes)
+    function recalcBalancedPoints() {
+      const counts = {};
+      HOUSES.forEach(h => {
+        counts[h.id] = state.users.filter(u => u.role === 'alumno' && u.house === h.id).length;
+      });
+      const maxCount = Math.max(1, ...Object.values(counts));
+      HOUSES.forEach(h => {
+        const c = counts[h.id] || 1;
+        const factor = maxCount / c;
+        const raw = state.houses[h.id].rawPoints || 0;
+        state.houses[h.id].balancedPoints = Math.round(raw * factor);
+      });
+    }
+
+    // Actualizar racha con retroceso al hito anterior (10, 20, 30, 40, 50)
+    function updateStreak(user, key, success) {
+      if (!user.streaks) user.streaks = emptyStreaks();
+      const current = user.streaks[key] || 0;
+      if (success) {
+        user.streaks[key] = current + 1;
+      } else {
+        user.streaks[key] = Math.floor(current / 10) * 10;
+      }
+    }
+
+    function addPoints(user, pts, reason) {
+      if (!user) return;
+      user.points = Math.max(0, (user.points || 0) + pts);
+      if (!user.history) user.history = [];
+      user.history.unshift({ date: TODAY_ISO, text: reason, pts });
+      user.history = user.history.slice(0, 40);
+
+      // Solo los Alumnos suman a los Relojes de Arena de las Casas
+      if (user.role === 'alumno' && state.houses[user.house]) {
+        state.houses[user.house].rawPoints = Math.max(0, (state.houses[user.house].rawPoints || 0) + pts);
+        recalcBalancedPoints();
+      }
+    }
+
+    function getLevel(points) {
+      return Math.floor((points || 0) / 100) + 1;
+    }
+
+    function getBadgeCount(streakVal) {
+      const v = streakVal || 0;
+      if (v >= 50) return 5;
+      if (v >= 40) return 4;
+      if (v >= 30) return 3;
+      if (v >= 20) return 2;
+      if (v >= 10) return 1;
+      return 0;
+    }
+
+    function renderAvatarContent(user, sizeClass = 'w-12 h-12 text-2xl') {
+      if (user.avatarUrl) {
+        return `<img src="${user.avatarUrl}" alt="Avatar" class="${sizeClass} rounded-full object-cover border border-amber-400/50" />`;
+      }
+      const preset = AVATAR_PRESETS.find(p => p.id === user.avatarPreset) || AVATAR_PRESETS[0];
+      return `<div class="${sizeClass} rounded-full bg-gradient-to-br ${preset.bg} border border-amber-400/40 flex items-center justify-center shadow-inner">${preset.emoji}</div>`;
+    }
+
+    /*************************************************************************
+     * SVGs: 4 RELOJES UNIFICADOS + RELOJ VIOLETA DEL DIRECTOR
+     *************************************************************************/
+    function renderFourHourglassesFrameSVG(maxPts) {
+      const pillarXs = [50, 185, 320, 455, 590];
+      const centers = [117.5, 252.5, 387.5, 522.5];
+      const candles = [
+        { x: 56, y: 20, h: 42 },
+        { x: 118, y: 34, h: 36 },
+        { x: 252, y: 18, h: 44 },
+        { x: 387, y: 32, h: 38 },
+        { x: 522, y: 22, h: 42 },
+      ];
+      const sparkles = [
+        { x: 88, y: 45, r: 1.5 }, { x: 165, y: 30, r: 1.8 }, { x: 215, y: 60, r: 1.3 },
+        { x: 300, y: 38, r: 1.6 }, { x: 350, y: 55, r: 1.4 }, { x: 435, y: 28, r: 1.7 },
+        { x: 490, y: 50, r: 1.3 }, { x: 565, y: 40, r: 1.5 }, { x: 150, y: 295, r: 1.5 },
+        { x: 420, y: 298, r: 1.4 }, { x: 285, y: 305, r: 1.2 }, { x: 580, y: 180, r: 1.3 },
+      ];
+
+      return `
+        <svg viewBox="0 0 640 315" class="w-full h-auto block select-none" aria-label="Los 4 Relojes de Arena del Gran Salón">
+          <defs>
+            <linearGradient id="frameGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8b6914"/>
+              <stop offset="28%" stop-color="#f3d478"/>
+              <stop offset="55%" stop-color="#d4af37"/>
+              <stop offset="82%" stop-color="#fae196"/>
+              <stop offset="100%" stop-color="#7c5a0f"/>
+            </linearGradient>
+            <linearGradient id="frameGoldBar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fae196"/>
+              <stop offset="50%" stop-color="#c99b2a"/>
+              <stop offset="100%" stop-color="#6e4e0a"/>
+            </linearGradient>
+            <linearGradient id="capGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8dc82"/>
+              <stop offset="55%" stop-color="#a8801c"/>
+              <stop offset="100%" stop-color="#5a4107"/>
+            </linearGradient>
+            <linearGradient id="candleWax" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e5dcc5"/>
+              <stop offset="45%" stop-color="#fffdf7"/>
+              <stop offset="100%" stop-color="#d8ccb0"/>
+            </linearGradient>
+            <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(253,224,71,0.55)"/>
+              <stop offset="50%" stop-color="rgba(245,158,11,0.18)"/>
+              <stop offset="100%" stop-color="rgba(245,158,11,0)"/>
+            </radialGradient>
+            ${HOUSES.map((h, i) => {
+              const cx = centers[i];
+              return `
+                <linearGradient id="hgSand-${h.id}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${h.sandLight}"/>
+                  <stop offset="100%" stop-color="${h.sandDark}"/>
+                </linearGradient>
+                <clipPath id="hgTop-${h.id}">
+                  <path d="M ${cx - 38},98 C ${cx - 38},148 ${cx - 6},162 ${cx},178 C ${cx + 6},162 ${cx + 38},148 ${cx + 38},98 Z"/>
+                </clipPath>
+                <clipPath id="hgBot-${h.id}">
+                  <path d="M ${cx},178 C ${cx - 6},194 ${cx - 38},210 ${cx - 38},262 L ${cx + 38},262 C ${cx + 38},210 ${cx + 6},194 ${cx},178 Z"/>
+                </clipPath>
+              `;
+            }).join('')}
+          </defs>
+
+          ${sparkles.map(s => `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#fde047" opacity="0.55"/>`).join('')}
+
+          ${candles.map((c, idx) => `
+            <g>
+              <circle cx="${c.x}" cy="${c.y + 4}" r="18" fill="url(#flameGlow)" class="candle-flame" style="animation-delay:${idx * 0.28}s"/>
+              <path d="M ${c.x},${c.y - 6} Q ${c.x + 5},${c.y + 2} ${c.x},${c.y + 10} Q ${c.x - 5},${c.y + 2} ${c.x},${c.y - 6} Z" fill="#fef08a" stroke="#f59e0b" stroke-width="0.6" class="candle-flame" style="animation-delay:${idx * 0.28}s"/>
+              <rect x="${c.x - 0.8}" y="${c.y + 8}" width="1.6" height="5" fill="#1f1608"/>
+              <rect x="${c.x - 5.5}" y="${c.y + 12}" width="11" height="${c.h}" rx="2" fill="url(#candleWax)"/>
+              <ellipse cx="${c.x}" cy="${c.y + 12}" rx="5.5" ry="2" fill="#fffbeb"/>
+            </g>
+          `).join('')}
+
+          ${HOUSES.map((h, i) => {
+            const cx = centers[i];
+            const pts = state.houses[h.id].balancedPoints || 0;
+            const fillPct = Math.max(6, Math.min(94, Math.round((pts / maxPts) * 90)));
+            const botH = (fillPct / 100) * 68;
+            const botY = 262 - botH;
+            const topH = Math.max(6, ((100 - fillPct) / 100) * 66);
+            const topY = 172 - topH;
+
+            return `
+              <g>
+                <path d="M ${cx - 38},98 C ${cx - 38},148 ${cx - 6},162 ${cx},178 C ${cx + 6},162 ${cx + 38},148 ${cx + 38},98 Z"
+                  fill="rgba(255,255,255,0.04)" stroke="rgba(226,232,240,0.34)" stroke-width="1.6"/>
+                <path d="M ${cx},178 C ${cx - 6},194 ${cx - 38},210 ${cx - 38},262 L ${cx + 38},262 C ${cx + 38},210 ${cx + 6},194 ${cx},178 Z"
+                  fill="rgba(255,255,255,0.04)" stroke="rgba(226,232,240,0.34)" stroke-width="1.6"/>
+                <g clip-path="url(#hgTop-${h.id})">
+                  <rect x="${cx - 42}" y="${topY}" width="84" height="${topH + 14}" fill="url(#hgSand-${h.id})" style="transition: all 0.7s ease;"/>
+                  <ellipse cx="${cx}" cy="${topY}" rx="34" ry="3.5" fill="${h.sandLight}" opacity="0.55" style="transition: all 0.7s ease;"/>
+                </g>
+                <line x1="${cx}" y1="176" x2="${cx}" y2="${botY + 2}" stroke="${h.sandLight}" stroke-width="1.7" opacity="0.88"/>
+                <g clip-path="url(#hgBot-${h.id})">
+                  <rect x="${cx - 42}" y="${botY}" width="84" height="${botH + 8}" fill="url(#hgSand-${h.id})" style="transition: all 0.7s ease;"/>
+                  <ellipse cx="${cx}" cy="${botY}" rx="30" ry="4" fill="${h.sandLight}" opacity="0.6" style="transition: all 0.7s ease;"/>
+                </g>
+                <rect x="${cx - 43}" y="89" width="86" height="11" rx="3" fill="url(#capGold)"/>
+                <rect x="${cx - 45}" y="261" width="90" height="11" rx="3" fill="url(#capGold)"/>
+                <path d="M ${cx - 28},108 C ${cx - 28},136 ${cx - 16},154 ${cx - 8},166" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M ${cx - 28},250 C ${cx - 28},224 ${cx - 16},206 ${cx - 8},194" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            `;
+          }).join('')}
+
+          <rect x="44" y="81" width="552" height="7" rx="3.5" fill="url(#frameGoldBar)"/>
+          <rect x="44" y="273" width="552" height="8" rx="4" fill="url(#frameGoldBar)"/>
+
+          ${pillarXs.map(px => `
+            <g>
+              <rect x="${px - 4}" y="78" width="8" height="205" rx="3" fill="url(#frameGold)"/>
+              <polygon points="${px},158 ${px + 8},178 ${px},198 ${px - 8},178" fill="url(#frameGold)" stroke="#5a4107" stroke-width="0.6"/>
+              <ellipse cx="${px}" cy="178" rx="5.5" ry="2.2" fill="#fae196" opacity="0.7"/>
+              <circle cx="${px}" cy="84" r="7.5" fill="url(#frameGold)" stroke="#5a4107" stroke-width="0.6"/>
+              <circle cx="${px}" cy="277" r="7.5" fill="url(#frameGold)" stroke="#5a4107" stroke-width="0.6"/>
+            </g>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderVioletHourglassSVG(fillPct) {
+      const pct = Math.max(5, Math.min(95, fillPct));
+      const bottomH = (pct / 100) * 46;
+      const bottomY = 148 - bottomH;
+      const topH = Math.max(5, ((100 - pct) / 100) * 42);
+      const topY = 74 - topH;
+
+      return `
+        <svg viewBox="0 0 90 165" class="w-24 sm:w-28 h-auto mx-auto drop-shadow-[0_0_18px_rgba(168,85,247,0.45)]">
+          <defs>
+            <linearGradient id="sand-violet" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d8b4fe" />
+              <stop offset="100%" stop-color="#7e22ce" />
+            </linearGradient>
+            <clipPath id="clipTop-violet">
+              <path d="M18,24 Q18,68 45,82 Q72,68 72,24 Z" />
+            </clipPath>
+            <clipPath id="clipBot-violet">
+              <path d="M45,82 Q18,96 18,148 L72,148 Q72,96 45,82 Z" />
+            </clipPath>
+          </defs>
+          <rect x="10" y="16" width="4" height="140" rx="2" fill="#d4af37"/>
+          <rect x="76" y="16" width="4" height="140" rx="2" fill="#d4af37"/>
+          <rect x="6" y="14" width="78" height="7" rx="3" fill="#eab308"/>
+          <rect x="6" y="149" width="78" height="8" rx="3" fill="#b45309"/>
+          <path d="M18,24 Q18,68 45,82 Q72,68 72,24 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(216,180,254,0.35)" stroke-width="1.5"/>
+          <path d="M45,82 Q18,96 18,148 L72,148 Q72,96 45,82 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(216,180,254,0.35)" stroke-width="1.5"/>
+          <g clip-path="url(#clipTop-violet)">
+            <rect x="14" y="${topY}" width="62" height="${topH + 14}" fill="url(#sand-violet)" style="transition: all 0.7s ease;"/>
+          </g>
+          <line x1="45" y1="78" x2="45" y2="${bottomY + 2}" stroke="#e9d5ff" stroke-width="1.8" opacity="0.85"/>
+          <g clip-path="url(#clipBot-violet)">
+            <rect x="14" y="${bottomY}" width="62" height="${bottomH + 6}" fill="url(#sand-violet)" style="transition: all 0.7s ease;"/>
+            <ellipse cx="45" cy="${bottomY}" rx="22" ry="4" fill="#d8b4fe" opacity="0.6" style="transition: all 0.7s ease;"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    /*************************************************************************
+     * PANTALLA DE ACCESO, REGISTRO Y TEST DE CASAS
+     *************************************************************************/
+    function renderAuthScreen() {
+      return `
+        <div class="flex-1 flex items-center justify-center p-4">
+          <div class="gold-card rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-2">
+              <div class="w-16 h-16 mx-auto rounded-full border-2 border-amber-400/70 bg-amber-500/10 flex items-center justify-center text-3xl shadow-[0_0_25px_rgba(234,179,8,0.28)]">✨</div>
+              <h1 class="font-title text-3xl text-amber-200 font-bold tracking-widest">ASTRUM</h1>
+              <p class="text-xs text-gray-300">Escuela Martín Güemes · Gamificación Literaria</p>
+            </div>
+
+            <div class="flex gap-2 p-1 rounded-2xl bg-[#0c0912] border border-astrum-border">
+              <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-black transition">Iniciar Sesión</button>
+              <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">Registrarse</button>
+            </div>
+
+            <!-- Formulario Login -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-amber-200/80 mb-1">Correo institucional</label>
+                <input id="login-email" type="email" required placeholder="apellido.nombre@escuelamartinguemes.com" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-amber-200/80 mb-1">Contraseña</label>
+                <input id="login-pass" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-bold text-sm hover:brightness-110 transition shadow-lg">Ingresar a Astrum</button>
+
+              <div class="pt-3 border-t border-white/10 space-y-2">
+                <p class="text-[11px] text-center text-gray-400 uppercase tracking-wider">Accesos rápidos de demostración</p>
+                <button type="button" onclick="quickLogin('director@escuelamartinguemes.com')" class="w-full py-2 rounded-xl bg-violet-950/70 border border-violet-500/50 text-violet-200 text-xs font-semibold hover:bg-violet-900/70 transition">
+                  👑 Entrar como Dirección
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="quickLogin('gomez.valentina@escuelamartinguemes.com')" class="py-1.5 px-2 rounded-lg bg-red-950/60 border border-red-500/40 text-red-200 text-[11px] font-semibold">🔥 Demo Phoenix</button>
+                  <button type="button" onclick="quickLogin('fernandez.mateo@escuelamartinguemes.com')" class="py-1.5 px-2 rounded-lg bg-sky-950/60 border border-sky-500/40 text-sky-200 text-[11px] font-semibold">🌊 Demo Hipocampus</button>
+                  <button type="button" onclick="quickLogin('lopez.sofia@escuelamartinguemes.com')" class="py-1.5 px-2 rounded-lg bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] font-semibold">✨ Demo Unicornius</button>
+                  <button type="button" onclick="quickLogin('martinez.lucas@escuelamartinguemes.com')" class="py-1.5 px-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">🐍 Demo Vipera</button>
+                </div>
+                <button type="button" onclick="quickLogin('gomez.laura@familia.com')" class="w-full py-2 rounded-xl bg-fuchsia-950/60 border border-fuchsia-500/40 text-fuchsia-200 text-xs font-semibold hover:bg-fuchsia-900/60 transition">
+                  💜 Demo Participante (Egresados / Padres / Amigos)
+                </button>
+              </div>
+            </form>
+
+            <!-- Formulario Registro -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-amber-200/80 mb-1">Nombre</label>
+                  <input id="reg-first" type="text" required class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-amber-200/80 mb-1">Apellido</label>
+                  <input id="reg-last" type="text" required class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-200/80 mb-1">Correo electrónico</label>
+                <input id="reg-email" type="email" required placeholder="apellido.nombre@escuelamartinguemes.com" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-amber-200/80 mb-1">Contraseña</label>
+                <input id="reg-pass" type="password" required class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-amber-200/80 mb-1">Rol</label>
+                <select id="reg-role" onchange="toggleRegCourse()" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                  <option value="alumno">Alumno (Suma a los Relojes de las Casas)</option>
+                  <option value="participante">Participante — Egresados, padres o amigos</option>
+                </select>
+                <p class="text-[11px] text-purple-300/80 mt-1">Los Participantes eligen Casa y suman rachas individuales sin alterar los 4 Relojes de Arena.</p>
+              </div>
+              <div id="reg-course-wrap" class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-amber-200/80 mb-1">Curso</label>
+                  <select id="reg-course" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white">
+                    <option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option><option>6°</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-amber-200/80 mb-1">División</label>
+                  <select id="reg-division" class="w-full rounded-xl bg-[#0b0910] border border-astrum-border px-3 py-2 text-sm text-white">
+                    <option>A</option><option>B</option><option>C</option><option>D</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-amber-500 text-white font-bold text-sm hover:brightness-110 transition">Crear Cuenta y Realizar Test de Casa</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchAuthTab(tab) {
+      const fLogin = document.getElementById('form-login');
+      const fReg = document.getElementById('form-register');
+      const tLogin = document.getElementById('tab-login');
+      const tReg = document.getElementById('tab-register');
+      if (tab === 'login') {
+        fLogin.classList.remove('hidden');
+        fReg.classList.add('hidden');
+        tLogin.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-black transition';
+        tReg.className = 'flex-1 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition';
+      } else {
+        fReg.classList.remove('hidden');
+        fLogin.classList.add('hidden');
+        tReg.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-black transition';
+        tLogin.className = 'flex-1 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition';
+      }
+    }
+
+    function toggleRegCourse() {
+      const role = document.getElementById('reg-role').value;
+      const wrap = document.getElementById('reg-course-wrap');
+      wrap.style.display = role === 'alumno' ? 'grid' : 'none';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = normalizeText(document.getElementById('login-email').value);
+      const pass = document.getElementById('login-pass').value;
+      const user = state.users.find(u => normalizeText(u.email) === email && (!u.password || u.password === pass));
+      if (!user) {
+        showToast('Correo o contraseña incorrectos.', 'red');
+        return;
+      }
+      state.currentUserId = user.id;
+      state.activeTab = 'salon';
+      saveState();
+      render();
+      showToast(`¡Bienvenido/a a Astrum, ${user.firstName}!`, 'gold');
+    }
+
+    function quickLogin(email) {
+      const user = state.users.find(u => normalizeText(u.email) === normalizeText(email));
+      if (!user) return;
+      state.currentUserId = user.id;
+      state.activeTab = 'salon';
+      saveState();
+      render();
+      showToast(`Sesión iniciada como ${user.firstName} ${user.lastName}.`, 'gold');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('reg-first').value.trim();
+      const lastName = document.getElementById('reg-last').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-pass').value;
+      const role = document.getElementById('reg-role').value;
+      const course = role === 'alumno' ? document.getElementById('reg-course').value : '';
+      const division = role === 'alumno' ? document.getElementById('reg-division').value : '';
+
+      if (state.users.some(u => normalizeText(u.email) === normalizeText(email))) {
+        showToast('Ese correo ya está registrado.', 'red');
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        firstName, lastName, email, password, role,
+        house: 'phoenix',
+        course, division,
+        birthday: '',
+        wandWood: 'Roble Antiguo',
+        wandCore: 'Pluma de Fénix',
+        points: 0,
+        avatarType: 'preset',
+        avatarPreset: 'av1',
+        avatarUrl: '',
+        companionId: 'c1',
+        needsSorting: true,
+        streaks: emptyStreaks(),
+        daily: {},
+        history: [],
+        cyclesArchive: []
+      };
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      tempSortingAnswers = [];
+      saveState();
+      render();
+    }
+
+    function renderSortingScreen(user) {
+      const step = tempSortingAnswers.length;
+      const qObj = SORTING_QUESTIONS[step];
+      return `
+        <div class="flex-1 flex items-center justify-center p-4">
+          <div class="gold-card rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-5">
+            <div class="text-center">
+              <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Ceremonia de Selección · Pregunta ${step + 1} de 3</div>
+              <h2 class="font-title text-xl sm:text-2xl text-amber-100 font-bold mt-2">${esc(qObj.q)}</h2>
+            </div>
+            <div class="space-y-2.5">
+              ${qObj.options.map(opt => `
+                <button type="button" onclick="pickSortingAnswer('${opt.house}')" class="w-full text-left p-3.5 rounded-2xl bg-[#100c18] border border-astrum-border hover:border-amber-400 hover:bg-amber-500/10 text-sm text-gray-100 transition">
+                  ${esc(opt.text)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickSortingAnswer(houseId) {
+      const user = getCurrentUser();
+      if (!user) return;
+      tempSortingAnswers.push(houseId);
+      if (tempSortingAnswers.length >= 3) {
+        const counts = { phoenix: 0, hipocampus: 0, unicornius: 0, vipera: 0 };
+        tempSortingAnswers.forEach(h => { counts[h] = (counts[h] || 0) + 1; });
+        const assigned = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+        user.house = assigned;
+        user.needsSorting = false;
+        tempSortingAnswers = [];
+        recalcBalancedPoints();
+        saveState();
+        render();
+        showToast(`¡El Sombrero Literario te ha asignado a ${HOUSE_MAP[assigned].name}!`, 'gold');
+      } else {
+        render();
+      }
+    }
+
+    function logout() {
+      state.currentUserId = null;
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * ENCABEZADO / NAVEGACIÓN PRINCIPAL
+     *************************************************************************/
+    function renderHeader(user) {
+      const roleLabel = user.role === 'admin' ? 'Dirección' : (user.role === 'participante' ? 'Participante' : 'Alumno');
+      const roleClass = user.role === 'admin'
+        ? 'bg-violet-950/80 border-violet-500/50 text-violet-200'
+        : user.role === 'participante'
+          ? 'bg-fuchsia-950/80 border-fuchsia-500/50 text-fuchsia-200'
+          : 'bg-amber-950/80 border-amber-500/50 text-amber-200';
+
+      const tabBtn = (id, icon, label) => {
+        const active = state.activeTab === id;
+        const cls = active
+          ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-bold shadow-lg'
+          : 'bg-[#120e1b]/80 border border-astrum-border text-gray-200 hover:border-amber-400/50';
+        return `<button type="button" onclick="setTab('${id}')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition ${cls}"><span>${icon}</span><span>${label}</span></button>`;
+      };
+
+      return `
+        <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0a0810]/85 border-b border-astrum-border">
+          <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full border border-emerald-400/60 bg-emerald-950/70 flex items-center justify-center text-emerald-300 font-title font-bold text-sm">S</div>
+              <span class="font-title text-lg sm:text-xl text-amber-200 font-bold tracking-widest">ASTRUM</span>
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${roleClass}">${roleLabel}</span>
+            </div>
+            <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              ${tabBtn('salon', '🏆', 'El Gran Salón')}
+              ${tabBtn('perfil', '👤', 'Mi Perfil')}
+              ${user.role === 'admin' ? tabBtn('admin', '🛡️', 'Control Total') : ''}
+              <button type="button" onclick="logout()" title="Cerrar sesión" class="p-2 rounded-xl bg-[#120e1b] border border-astrum-border text-gray-300 hover:text-red-300 hover:border-red-400/50 transition text-sm">🚪</button>
+            </nav>
+          </div>
+        </header>
+      `;
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /*************************************************************************
+     * VISTA 1: EL GRAN SALÓN
+     *************************************************************************/
+    function renderSalon(user) {
+      recalcBalancedPoints();
+      const d = ensureDaily(user);
+      const maxPts = Math.max(100, ...HOUSES.map(h => state.houses[h.id].balancedPoints || 0));
+      const rankedIds = [...HOUSES].sort((a, b) => (state.houses[b.id].balancedPoints || 0) - (state.houses[a.id].balancedPoints || 0)).map(h => h.id);
+      const zodiac = getZodiacSign();
+      const monthDay = TODAY_ISO.slice(5);
+      const birthdayUsers = state.users.filter(u => u.birthday && u.birthday.slice(5) === monthDay);
+      const currentGreek = state.greekList[state.greekIndex] || state.greekList[0];
+
+      const directorPct = Math.min(100, Math.round(((state.directorPoints || 0) / 500) * 100));
+      const topStudents = [...state.users].filter(u => u.role === 'alumno').sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 10);
+      const topParticipants = [...state.users].filter(u => u.role === 'participante').sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 10);
+      const optionLetters = ['A', 'B', 'C', 'D'];
+
+      return `
+        <main class="max-w-5xl mx-auto px-3 sm:px-5 py-6 space-y-6">
+          <div class="text-center">
+            <h1 class="font-title text-2xl sm:text-4xl text-amber-200 font-bold tracking-wide">Los Relojes de Arena del Gran Salón</h1>
+            <p class="text-xs sm:text-sm text-gray-300/90 mt-1 max-w-2xl mx-auto">Cada actividad otorga puntos una vez al día y los relojes se equilibran automáticamente según la cantidad de miembros de cada Casa.</p>
+          </div>
+
+          <!-- 4 Relojes de Arena en marco dorado unificado (SIN cantidad de miembros) -->
+          <section class="gold-card rounded-3xl p-4 sm:p-6">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-2">
+              ${HOUSES.map(h => {
+                const rank = rankedIds.indexOf(h.id) + 1;
+                return `
+                  <div class="rounded-2xl bg-[#0e0b16]/95 border border-astrum-border px-2.5 py-2 flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-full border flex items-center justify-center text-sm shrink-0 ${h.badgeBg}">${h.icon}</span>
+                    <div class="min-w-0">
+                      <div class="font-title text-xs sm:text-sm text-amber-100 font-bold truncate">${h.name}</div>
+                      <div class="text-[11px] text-gray-400 truncate">#${rank} Puesto</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="my-1">${renderFourHourglassesFrameSVG(maxPts)}</div>
+
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 mt-2 px-1 sm:px-6">
+              ${HOUSES.map(h => `
+                <div class="flex justify-center">
+                  <div class="w-full max-w-[115px] text-center py-1.5 px-2 rounded-full bg-[#09070d] border border-astrum-border text-xs sm:text-sm font-bold text-white">
+                    ${state.houses[h.id].balancedPoints || 0} <span class="text-gray-400 font-normal text-[11px]">pts</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Tarjeta del Director con estrella dorada orbitando + Reloj Violeta -->
+          <section class="violet-card rounded-3xl p-5 sm:p-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-8 space-y-4">
+                <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                  <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                    <div class="orbit-ring absolute inset-[-7px] rounded-full pointer-events-none">
+                      <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-amber-300 text-lg drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]">★</span>
+                    </div>
+                    <div class="w-24 h-24 rounded-full p-1 border-2 border-violet-400/70 bg-[#0d0916] overflow-hidden shadow-[0_0_25px_rgba(168,85,247,0.35)]">
+                      ${state.directorAvatarUrl
+                        ? `<img src="${state.directorAvatarUrl}" alt="Director" class="w-full h-full rounded-full object-cover" />`
+                        : `<div class="w-full h-full rounded-full bg-violet-950/70 flex items-center justify-center text-4xl">👑</div>`}
+                    </div>
+                  </div>
+                  <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-violet-900/60 border border-violet-400/40 text-[10px] tracking-widest uppercase text-violet-200 font-semibold">Dirección de Astrum</span>
+                    <h2 class="font-title text-2xl text-amber-200 font-bold mt-1">Director de Astrum</h2>
+                    <p class="text-xs text-gray-300">Vota una vez por día en cada rubro para llenar el Reloj Violeta.</p>
+                  </div>
+                </div>
+
+                <form onsubmit="submitDirectorVote(event)" class="space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${DIRECTOR_RUBRICS.map(r => {
+                      const avg = state.directorVotesCount > 0 ? (state.directorTotals[r.key] / state.directorVotesCount).toFixed(1) : '0.0';
+                      return `
+                        <div class="rounded-xl bg-[#0e0a18]/90 border border-violet-500/25 px-3 py-2 flex items-center justify-between gap-2">
+                          <div>
+                            <div class="text-xs font-bold text-white tracking-wide">${r.label}</div>
+                            <div class="text-[10px] text-amber-300">Promedio: ${avg}/10</div>
+                          </div>
+                          <select id="vote-${r.key}" ${d.directorVoted ? 'disabled' : ''} class="rounded-lg bg-[#1a132c] border border-violet-400/40 px-2 py-1 text-xs text-white">
+                            ${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}" ${n===9?'selected':''}>${n}/10</option>`).join('')}
+                          </select>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <button type="submit" ${d.directorVoted ? 'disabled' : ''} class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 text-white font-bold text-xs sm:text-sm hover:brightness-110 disabled:opacity-50 transition">
+                    ${d.directorVoted ? '✓ Voto Ministerial enviado hoy' : 'Enviar Voto al Reloj Violeta'}
+                  </button>
+                </form>
+              </div>
+
+              <div class="md:col-span-4 text-center space-y-2 bg-[#0d0816]/80 rounded-2xl border border-violet-500/30 p-4">
+                <div class="text-[11px] uppercase tracking-widest text-violet-300 font-semibold">Reloj Ministerial</div>
+                ${renderVioletHourglassSVG(directorPct)}
+                <div class="inline-block px-4 py-1.5 rounded-xl bg-violet-950/90 border border-violet-400/40">
+                  <div class="text-lg font-bold text-white">${state.directorPoints || 0} <span class="text-xs font-normal text-violet-200">pts</span></div>
+                  <div class="text-[10px] text-violet-300">${directorPct}% lleno · ${state.directorVotesCount || 0} votos</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Fila: Zodíaco en tiempo real + Cumpleaños del día -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="gold-card rounded-3xl p-5 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-indigo-950/80 border border-amber-400/40 flex items-center justify-center text-4xl shrink-0">${zodiac.symbol}</div>
+              <div>
+                <div class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">Signo del Zodíaco Actual</div>
+                <div class="font-title text-2xl text-white font-bold">${zodiac.name}</div>
+                <div class="text-xs text-gray-300">Elemento: ${zodiac.elem} · Energía Astral Activa</div>
+              </div>
+            </div>
+
+            <div class="gold-card rounded-3xl p-5 flex flex-col justify-center gap-2">
+              ${birthdayUsers.length === 0 ? `
+                <div class="text-sm text-gray-300">🎂 Hoy no hay cumpleaños registrados en Astrum.</div>
+              ` : birthdayUsers.map(b => {
+                const already = d.congratulated.includes(b.id);
+                return `
+                  <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-widest text-pink-300 font-semibold">🎂 Celebración del Día</div>
+                      <div class="font-title text-lg text-white font-bold">¡Feliz Cumpleaños ${esc(b.firstName)}!</div>
+                    </div>
+                    <button type="button" onclick="congratulateUser('${b.id}')" ${already ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 disabled:opacity-50 text-white font-bold text-xs transition">
+                      ${already ? '✓ Felicitado/a' : 'FELICITAR (+10 pts)'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Fila: Mascota del Mes + Planta del Mes -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="gold-card rounded-3xl p-5 text-center space-y-3">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-amber-900/50 border border-amber-500/40 text-[10px] font-semibold text-amber-200 uppercase">🐾 Mascota del Mes · +10 pts/día</span>
+              <div class="w-24 h-24 mx-auto rounded-full border-2 border-amber-400/60 bg-[#0d0912] overflow-hidden flex items-center justify-center text-5xl">
+                ${state.pet.imageUrl ? `<img src="${state.pet.imageUrl}" alt="Mascota" class="w-full h-full object-cover" />` : state.pet.emoji}
+              </div>
+              <h3 class="font-title text-xl text-amber-100 font-bold">${esc(state.pet.name)}</h3>
+              <p class="text-xs italic text-gray-300">${esc(state.pet.story)}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="carePet('feed')" ${d.petFed ? 'disabled' : ''} class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-semibold text-xs transition">${d.petFed ? '✓ Alimentado' : '🍽️ Alimentar'}</button>
+                <button type="button" onclick="carePet('pet')" ${d.petPetted ? 'disabled' : ''} class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-semibold text-xs transition">${d.petPetted ? '✓ Acariciado' : '🤍 Acariciar'}</button>
+              </div>
+            </div>
+
+            <div class="gold-card rounded-3xl p-5 text-center space-y-3">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-500/40 text-[10px] font-semibold text-emerald-200 uppercase">🌿 Planta del Mes · +10 pts/día</span>
+              <div class="w-24 h-24 mx-auto rounded-full border-2 border-emerald-400/60 bg-[#09120e] overflow-hidden flex items-center justify-center text-5xl">
+                ${state.plant.imageUrl ? `<img src="${state.plant.imageUrl}" alt="Planta" class="w-full h-full object-cover" />` : state.plant.emoji}
+              </div>
+              <h3 class="font-title text-xl text-emerald-100 font-bold">${esc(state.plant.name)}</h3>
+              <p class="text-xs italic text-gray-300">${esc(state.plant.story)}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="carePlant('water')" ${d.plantWatered ? 'disabled' : ''} class="py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-semibold text-xs transition">${d.plantWatered ? '✓ Regada' : '💧 Regar'}</button>
+                <button type="button" onclick="carePlant('prune')" ${d.plantPruned ? 'disabled' : ''} class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-xs transition">${d.plantPruned ? '✓ Podada' : '✂️ Podar'}</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Registro de Clase Presencial -->
+          <section class="violet-card rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+              <h3 class="font-title text-lg text-white font-bold">Registro de Clase Presencial</h3>
+              <p class="text-xs text-gray-300">Pulsa una vez por día para confirmar tu asistencia con confirmación sonora.</p>
+            </div>
+            <button type="button" onclick="markAttendance()" ${d.present ? 'disabled' : ''} class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-sm hover:brightness-110 disabled:opacity-50 transition">
+              ${d.present ? '✓ Presente registrado hoy' : '☑️ Dar el Presente (+10 pts)'}
+            </button>
+          </section>
+
+          <!-- Actividades Diarias Independientes -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Acertijo Diario (Escrito o 4 Opciones) -->
+            <div class="gold-card rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/40 text-[10px] font-semibold text-amber-200 uppercase">🪄 Acertijo Diario</span>
+                <span class="text-xs font-bold text-emerald-300">+25 pts</span>
+              </div>
+              <p class="text-sm italic text-gray-100 bg-[#0b0811] border border-white/10 rounded-2xl p-3.5">${esc(state.riddle.prompt)}</p>
+              ${d.riddleDone ? `
+                <div class="text-xs font-semibold text-emerald-300 text-center py-2">✓ Ya respondiste el Acertijo de hoy.</div>
+              ` : state.riddle.mode === 'options' ? `
+                <div class="grid grid-cols-1 gap-2">
+                  ${(state.riddle.options || []).map((opt, idx) => `
+                    <button type="button" onclick="submitRiddleOption(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#100c18] border border-astrum-border hover:border-amber-400 hover:bg-amber-500/10 text-xs sm:text-sm text-white transition">
+                      <span class="font-bold text-amber-300 mr-2">${optionLetters[idx]})</span> ${esc(opt)}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <form onsubmit="submitRiddleText(event)" class="space-y-2">
+                  <input id="riddle-input" type="text" required placeholder="Escribe aquí tu respuesta..." class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition">Enviar Respuesta Mágica</button>
+                </form>
+              `}
+            </div>
+
+            <!-- Desafío del Director -->
+            <div class="gold-card rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-0.5 rounded-full bg-red-900/60 border border-red-500/40 text-[10px] font-semibold text-red-200 uppercase">🎯 Desafío del Director</span>
+                <span class="text-xs font-bold text-emerald-300">+30 pts</span>
+              </div>
+              <p class="text-sm italic text-gray-100 bg-[#0b0811] border border-white/10 rounded-2xl p-3.5">${esc(state.challenge.prompt)}</p>
+              ${d.challengeDone ? `
+                <div class="text-xs font-semibold text-emerald-300 text-center py-2">✓ Ya respondiste el Desafío de hoy.</div>
+              ` : `
+                <form onsubmit="submitChallenge(event)" class="space-y-2">
+                  <input id="challenge-input" type="text" required placeholder="Escribe tu respuesta..." class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition">Responder Desafío</button>
+                </form>
+              `}
+            </div>
+
+            <!-- Hechizo del Día (2 intentos) -->
+            <div class="violet-card rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-0.5 rounded-full bg-purple-900/60 border border-purple-400/40 text-[10px] font-semibold text-purple-200 uppercase">✨ Hechizo del Día</span>
+                <span class="text-xs font-bold text-violet-300">${d.spellAttempts === 1 && !d.spellDone ? '+15 pts (2° intento)' : '+30 pts'}</span>
+              </div>
+              <p class="text-sm italic text-gray-100 bg-[#0b0811] border border-white/10 rounded-2xl p-3.5">${esc(state.spell.description)}</p>
+              ${d.spellDone ? `
+                <div class="text-xs font-semibold text-violet-300 text-center py-2">✓ Actividad del Hechizo completada hoy.</div>
+              ` : `
+                <form onsubmit="submitSpell(event)" class="space-y-2">
+                  <input id="spell-input" type="text" required placeholder="Escribe el nombre del hechizo..." class="w-full rounded-xl bg-[#0b0811] border border-violet-500/35 px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-xs sm:text-sm transition">Conjurar Hechizo</button>
+                </form>
+              `}
+            </div>
+
+            <!-- Alfabeto Griego -->
+            <div class="gold-card rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-0.5 rounded-full bg-sky-900/60 border border-sky-400/40 text-[10px] font-semibold text-sky-200 uppercase">Ω Alfabeto Griego</span>
+                <span class="text-xs font-bold text-sky-300">+15 pts</span>
+              </div>
+              <div class="text-center py-2 rounded-2xl bg-[#0b0811] border border-white/10">
+                <div class="text-5xl font-serif text-amber-200">${esc(currentGreek.letter)}</div>
+                <div class="text-[11px] text-gray-400 mt-1">¿Cuál es el nombre de esta letra minúscula?</div>
+              </div>
+              ${d.greekDone ? `
+                <div class="text-xs font-semibold text-emerald-300 text-center py-2">✓ Ya respondiste la letra de hoy.</div>
+              ` : `
+                <form onsubmit="submitGreek(event)" class="space-y-2">
+                  <input id="greek-input" type="text" required placeholder="Ej: alfa, beta, gamma..." class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm transition">Verificar Letra</button>
+                </form>
+              `}
+            </div>
+          </section>
+
+          <!-- Tablón de Noticias y Anuncios -->
+          <section class="gold-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-lg text-amber-200 font-bold">📜 Tablón de Noticias y Anuncios</h3>
+              <span class="text-xs text-gray-400">${state.announcements.length} comunicado(s)</span>
+            </div>
+            <div class="space-y-3">
+              ${state.announcements.map(a => `
+                <article class="rounded-2xl bg-[#0e0b16]/90 border border-astrum-border p-4 space-y-1">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-200 font-semibold">${esc(a.tag)}</span>
+                    <span class="text-gray-400">${esc(a.date)}</span>
+                  </div>
+                  <h4 class="font-title text-base text-white font-bold">${esc(a.title)}</h4>
+                  <p class="text-xs sm:text-sm text-gray-300">${esc(a.body)}</p>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Rankings Top 10 Alumnos y Top 10 Participantes/Amigos -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="gold-card rounded-3xl p-5">
+              <h3 class="font-title text-lg text-amber-200 font-bold mb-3">🏆 Top 10 Alumnos</h3>
+              <div class="space-y-2">
+                ${topStudents.map((u, i) => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl bg-[#0e0b16]/80 border border-white/10 px-3 py-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 text-amber-300 font-bold">#${i + 1}</span>
+                      <span class="truncate text-white font-medium">${esc(u.firstName)} ${esc(u.lastName)}</span>
+                      <span class="text-[10px] text-gray-400">${HOUSE_MAP[u.house]?.icon || ''}</span>
+                    </div>
+                    <span class="font-bold text-amber-200 shrink-0">${u.points || 0} pts</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="violet-card rounded-3xl p-5">
+              <h3 class="font-title text-lg text-violet-200 font-bold mb-3">💜 Top 10 Participantes / Amigos</h3>
+              <div class="space-y-2">
+                ${topParticipants.length === 0 ? `<p class="text-xs text-gray-400">Aún no hay participantes registrados.</p>` :
+                  topParticipants.map((u, i) => `
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-[#100a1d]/80 border border-white/10 px-3 py-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 text-violet-300 font-bold">#${i + 1}</span>
+                        <span class="truncate text-white font-medium">${esc(u.firstName)} ${esc(u.lastName)}</span>
+                      </div>
+                      <span class="font-bold text-violet-200 shrink-0">${u.points || 0} pts</span>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    // Acciones de El Gran Salón
+    function submitDirectorVote(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.directorVoted) return;
+      let sum = 0;
+      DIRECTOR_RUBRICS.forEach(r => {
+        const val = parseInt(document.getElementById(`vote-${r.key}`).value, 10) || 8;
+        state.directorTotals[r.key] = (state.directorTotals[r.key] || 0) + val;
+        sum += val;
+      });
+      const avg = Math.round(sum / DIRECTOR_RUBRICS.length);
+      state.directorPoints = (state.directorPoints || 0) + avg;
+      state.directorVotesCount = (state.directorVotesCount || 0) + 1;
+      d.directorVoted = true;
+      updateStreak(user, 'participante', true);
+      addPoints(user, 5, 'Voto al Reloj Ministerial');
+      saveState();
+      render();
+      showToast(`¡Voto enviado! El Reloj Violeta sumó +${avg} pts y tú ganaste +5 pts.`, 'violet');
+    }
+
+    function congratulateUser(targetId) {
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.congratulated.includes(targetId)) return;
+      d.congratulated.push(targetId);
+      updateStreak(user, 'felicitador', true);
+      addPoints(user, 10, 'Felicitar cumpleaños');
+      saveState();
+      render();
+      showToast('¡Felicitación enviada! Ganaste +10 pts.', 'gold');
+    }
+
+    function carePet(action) {
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (action === 'feed') d.petFed = true;
+      if (action === 'pet') d.petPetted = true;
+      if (d.petFed && d.petPetted && !d.petRewarded) {
+        d.petRewarded = true;
+        updateStreak(user, 'animal', true);
+        addPoints(user, 10, 'Cuidar Mascota del Mes');
+        showToast('¡Atendiste a la Mascota del Mes! Ganaste +10 pts.', 'green');
+      } else {
+        showToast(action === 'feed' ? 'Mascota alimentada. ¡Ahora acaríciala!' : 'Mascota acariciada. ¡Ahora aliméntala!', 'gold');
+      }
+      saveState();
+      render();
+    }
+
+    function carePlant(action) {
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (action === 'water') d.plantWatered = true;
+      if (action === 'prune') d.plantPruned = true;
+      if (d.plantWatered && d.plantPruned && !d.plantRewarded) {
+        d.plantRewarded = true;
+        updateStreak(user, 'botanico', true);
+        addPoints(user, 10, 'Cuidar Planta del Mes');
+        showToast('¡Atendiste a la Planta del Mes! Ganaste +10 pts.', 'green');
+      } else {
+        showToast(action === 'water' ? 'Planta regada. ¡Ahora pódala!' : 'Planta podada. ¡Ahora riégala!', 'gold');
+      }
+      saveState();
+      render();
+    }
+
+    function markAttendance() {
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.present) return;
+      d.present = true;
+      playBeep();
+      updateStreak(user, 'asistencia', true);
+      addPoints(user, 10, 'Asistencia presencial');
+      saveState();
+      render();
+      showToast('¡Presente registrado! +10 pts sumados.', 'violet');
+    }
+
+    function submitRiddleText(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.riddleDone) return;
+      const val = document.getElementById('riddle-input').value;
+      const ok = normalizeText(val) === normalizeText(state.riddle.answer);
+      d.riddleDone = true;
+      updateStreak(user, 'acertijo', ok);
+      if (ok) {
+        addPoints(user, 25, 'Acertijo Diario correcto');
+        showToast('¡Correcto! Ganaste +25 pts en el Acertijo Diario.', 'green');
+      } else {
+        showToast(`Respuesta incorrecta. Era: ${state.riddle.answer}`, 'red');
+      }
+      saveState();
+      render();
+    }
+
+    function submitRiddleOption(idx) {
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.riddleDone) return;
+      const ok = idx === state.riddle.correctIndex;
+      d.riddleDone = true;
+      updateStreak(user, 'acertijo', ok);
+      if (ok) {
+        addPoints(user, 25, 'Acertijo Diario correcto');
+        showToast('¡Opción correcta! Ganaste +25 pts.', 'green');
+      } else {
+        showToast(`Opción incorrecta. La correcta era: ${state.riddle.options[state.riddle.correctIndex]}`, 'red');
+      }
+      saveState();
+      render();
+    }
+
+    function submitChallenge(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.challengeDone) return;
+      const val = document.getElementById('challenge-input').value;
+      const ok = normalizeText(val) === normalizeText(state.challenge.answer);
+      d.challengeDone = true;
+      updateStreak(user, 'desafio', ok);
+      if (ok) {
+        addPoints(user, 30, 'Desafío del Director correcto');
+        showToast('¡Excelente! Ganaste +30 pts en el Desafío.', 'green');
+      } else {
+        showToast(`Incorrecto. La respuesta era: ${state.challenge.answer}`, 'red');
+      }
+      saveState();
+      render();
+    }
+
+    function submitSpell(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.spellDone) return;
+      const val = document.getElementById('spell-input').value;
+      const ok = normalizeText(val) === normalizeText(state.spell.answer);
+      d.spellAttempts = (d.spellAttempts || 0) + 1;
+
+      if (ok) {
+        const pts = d.spellAttempts === 1 ? 30 : 15;
+        d.spellDone = true;
+        if (d.spellAttempts === 1) updateStreak(user, 'hechicero', true);
+        addPoints(user, pts, d.spellAttempts === 1 ? 'Hechizo del Día (1° intento)' : 'Hechizo del Día (2° intento)');
+        showToast(`¡Hechizo conjurado! Ganaste +${pts} pts.`, 'violet');
+      } else if (d.spellAttempts === 1) {
+        showToast('Incorrecto. Te queda 1 oportunidad por +15 pts.', 'gold');
+      } else {
+        d.spellDone = true;
+        updateStreak(user, 'hechicero', false);
+        showToast(`Sin intentos. El hechizo era: ${state.spell.answer}`, 'red');
+      }
+      saveState();
+      render();
+    }
+
+    function submitGreek(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const d = ensureDaily(user);
+      if (d.greekDone) return;
+      const currentGreek = state.greekList[state.greekIndex] || state.greekList[0];
+      const val = document.getElementById('greek-input').value;
+      const ok = normalizeText(val) === normalizeText(currentGreek.name);
+      d.greekDone = true;
+      if (ok) {
+        addPoints(user, 15, `Alfabeto Griego (${currentGreek.letter})`);
+        showToast(`¡Correcto! Es ${currentGreek.name}. +15 pts.`, 'green');
+      } else {
+        showToast(`Incorrecto. Se llama "${currentGreek.name}".`, 'red');
+      }
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * VISTA 2: MI PERFIL
+     *************************************************************************/
+    function renderProfile(user) {
+      const house = HOUSE_MAP[user.house] || HOUSES[0];
+      const companion = COMPANIONS.find(c => c.id === user.companionId) || COMPANIONS[0];
+      const lvl = getLevel(user.points);
+      const xpInLevel = (user.points || 0) % 100;
+      const d = ensureDaily(user);
+      const dailyDone = [d.present, d.riddleDone, d.challengeDone, d.spellDone, d.greekDone, d.directorVoted, d.petRewarded, d.plantRewarded].filter(Boolean).length;
+      const dailyPct = Math.round((dailyDone / 8) * 100);
+      const headerTitle = user.role === 'participante' ? 'PERFIL DE PARTICIPANTE' : (user.role === 'admin' ? 'PERFIL DE DIRECCIÓN' : 'PERFIL DE ESTUDIANTE');
+
+      return `
+        <main class="max-w-4xl mx-auto px-3 sm:px-5 py-6 space-y-6">
+          <section class="violet-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+              <h1 class="font-title text-xl sm:text-2xl text-white font-bold">${headerTitle}: ${esc(user.firstName)} ${esc(user.lastName)}</h1>
+              <button type="button" onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">✏️ Editar Datos / Varita</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+              <div class="sm:col-span-5 flex flex-col items-center gap-3">
+                ${renderAvatarContent(user, 'w-28 h-28 text-5xl')}
+                <div class="flex gap-2">
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition">
+                    📷 Subir Foto
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadUserAvatar(event)" />
+                  </label>
+                  <button type="button" onclick="openAvatarPickerModal()" class="px-3 py-1.5 rounded-xl bg-[#161024] border border-violet-400/40 text-violet-200 text-xs font-semibold">8 Avatares</button>
+                </div>
+                <span class="text-[10px] text-emerald-300/80">Compresión automática activa (máx 320px · WebP/JPEG)</span>
+              </div>
+
+              <div class="sm:col-span-3 flex flex-col items-center p-3 rounded-2xl bg-[#0e0a18] border border-violet-500/30 text-center">
+                <div class="text-[10px] uppercase tracking-widest text-violet-300 font-semibold mb-1">Compañero de Viaje</div>
+                <div class="text-4xl mb-1">${companion.emoji}</div>
+                <div class="text-xs font-bold text-white">${esc(companion.name)}</div>
+                <button type="button" onclick="openCompanionModal()" class="mt-2 px-3 py-1 rounded-full bg-violet-900/70 border border-violet-400/40 text-[11px] text-violet-100 hover:bg-violet-800">Cambiar (4)</button>
+              </div>
+
+              <div class="sm:col-span-4 space-y-1.5 text-xs sm:text-sm bg-[#0e0a18] rounded-2xl border border-white/10 p-4">
+                <div><span class="text-gray-400">Nivel:</span> <strong class="text-amber-300">${lvl}</strong></div>
+                <div><span class="text-gray-400">Puntos:</span> <strong class="text-amber-300">${user.points || 0} pts</strong></div>
+                <div><span class="text-gray-400">Casa:</span> <strong class="text-white">${house.name} ${house.icon}</strong></div>
+                ${user.role === 'alumno' ? `<div><span class="text-gray-400">Curso:</span> <strong class="text-white">${esc(user.course || '-')} ${esc(user.division || '')}</strong></div>` : ''}
+                <div><span class="text-gray-400">Cumpleaños:</span> <strong class="text-white">${esc(user.birthday || 'Sin especificar')}</strong></div>
+                <div><span class="text-gray-400">Madera:</span> <strong class="text-white">${esc(user.wandWood || '-')}</strong></div>
+                <div><span class="text-gray-400">Núcleo:</span> <strong class="text-white">${esc(user.wandCore || '-')}</strong></div>
+              </div>
+            </div>
+
+            <!-- Barras de XP y Progreso Diario -->
+            <div class="space-y-2 pt-2">
+              <div class="flex justify-between text-xs text-gray-300"><span>XP Nivel ${lvl}</span><span>${xpInLevel}/100 XP</span></div>
+              <div class="w-full h-3 rounded-full bg-[#090610] overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-violet-500 to-amber-400 transition-all" style="width:${xpInLevel}%"></div>
+              </div>
+              <div class="flex justify-between text-xs text-gray-300 pt-1"><span>Progreso Diario</span><span>${dailyPct}% (${dailyDone}/8 actividades)</span></div>
+              <div class="w-full h-2.5 rounded-full bg-[#090610] overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all" style="width:${dailyPct}%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sistema de Logros e Insignias -->
+          <section class="gold-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="font-title text-xl text-amber-200 font-bold">Sistema de Logros e Insignias</h2>
+              <p class="text-xs text-gray-400">Hitos de insignia: 10 · 20 · 30 · 40 · 50 (una equivocación retrocede al hito inmediato anterior).</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${ACHIEVEMENTS.map(a => {
+                const val = user.streaks?.[a.key] || 0;
+                const badges = getBadgeCount(val);
+                const pct = Math.min(100, Math.round((val / 50) * 100));
+                return `
+                  <div class="rounded-2xl bg-[#0e0a18] border border-astrum-border p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                      <div class="flex justify-between text-xs font-bold text-white">
+                        <span class="truncate">${a.title}</span>
+                        <span class="text-amber-300">${a.key === 'griego' ? 'Nivel ' + val : 'Racha ' + val}</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-black/50 mt-2 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-purple-500 to-amber-400" style="width:${pct}%"></div>
+                      </div>
+                      <div class="flex gap-1 mt-2">
+                        ${[10,20,30,40,50].map(m => `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold ${val >= m ? 'bg-amber-500 text-black' : 'bg-white/5 text-gray-500'}">★${m}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-violet-950/70 border border-violet-400/40 flex flex-col items-center justify-center shrink-0">
+                      <span class="text-xl">${a.icon}</span>
+                      <span class="text-[9px] text-amber-300 font-bold">${badges}/5</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Historial de Méritos -->
+          <section class="gold-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-title text-lg text-amber-200 font-bold">Historial de Méritos</h3>
+            ${(user.history || []).length === 0 ? `<p class="text-xs text-gray-400">Aún no tienes movimientos registrados.</p>` : `
+              <div class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                ${user.history.map(h => `
+                  <div class="flex items-center justify-between text-xs rounded-xl bg-[#0e0b16] border border-white/10 px-3 py-2">
+                    <span class="text-gray-200">${esc(h.text)} <span class="text-gray-500">(${esc(h.date)})</span></span>
+                    <span class="font-bold ${h.pts >= 0 ? 'text-emerald-300' : 'text-red-300'}">${h.pts >= 0 ? '+' : ''}${h.pts} pts</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        </main>
+      `;
+    }
+
+    async function uploadUserAvatar(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const res = await compressAndResizeImage(file, 320, 0.72);
+        const user = getCurrentUser();
+        user.avatarUrl = res.dataUrl;
+        saveState();
+        render();
+        showToast(`Foto optimizada y guardada (${res.width}×${res.height}px · ${res.sizeKB} KB ${res.format}).`, 'green');
+      } catch (err) {
+        showToast(err.message || 'Error al procesar la imagen.', 'red');
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    function openAvatarPickerModal() {
+      showModal(`
+        <h3 class="font-title text-lg text-amber-200 font-bold mb-3">Elegir Avatar Literario</h3>
+        <div class="grid grid-cols-4 gap-2">
+          ${AVATAR_PRESETS.map(p => `
+            <button type="button" onclick="selectPresetAvatar('${p.id}')" class="p-3 rounded-2xl bg-gradient-to-br ${p.bg} border border-amber-400/30 hover:border-amber-300 flex flex-col items-center gap-1">
+              <span class="text-2xl">${p.emoji}</span>
+              <span class="text-[9px] text-white/90 text-center leading-tight">${p.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function selectPresetAvatar(id) {
+      const user = getCurrentUser();
+      user.avatarPreset = id;
+      user.avatarUrl = '';
+      saveState();
+      closeModal();
+      render();
+      showToast('Avatar literario seleccionado.', 'gold');
+    }
+
+    function openCompanionModal() {
+      showModal(`
+        <h3 class="font-title text-lg text-violet-200 font-bold mb-3">Elegir Compañero de Viaje</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${COMPANIONS.map(c => `
+            <button type="button" onclick="selectCompanion('${c.id}')" class="p-3 rounded-2xl bg-[#110c1e] border border-violet-400/30 hover:border-amber-400 text-center space-y-1">
+              <div class="text-3xl">${c.emoji}</div>
+              <div class="text-xs font-bold text-white">${c.name}</div>
+              <div class="text-[10px] text-gray-400">${c.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function selectCompanion(id) {
+      const user = getCurrentUser();
+      user.companionId = id;
+      saveState();
+      closeModal();
+      render();
+      showToast('Compañero de viaje actualizado.', 'violet');
+    }
+
+    function openEditProfileModal() {
+      const u = getCurrentUser();
+      showModal(`
+        <h3 class="font-title text-lg text-amber-200 font-bold mb-3">Editar Datos de Perfil</h3>
+        <form onsubmit="saveProfileEdit(event)" class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ep-first" value="${esc(u.firstName)}" required placeholder="Nombre" class="rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white" />
+            <input id="ep-last" value="${esc(u.lastName)}" required placeholder="Apellido" class="rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white" />
+          </div>
+          ${u.role === 'alumno' ? `
+            <div class="grid grid-cols-2 gap-2">
+              <select id="ep-course" class="rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white">
+                ${['1°','2°','3°','4°','5°','6°'].map(c => `<option ${u.course===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <select id="ep-division" class="rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white">
+                ${['A','B','C','D'].map(dv => `<option ${u.division===dv?'selected':''}>${dv}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <div>
+            <label class="text-gray-400">Cumpleaños</label>
+            <input id="ep-bday" type="date" value="${esc(u.birthday || '')}" class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white" />
+          </div>
+          <input id="ep-wood" value="${esc(u.wandWood || '')}" placeholder="Madera de la varita" class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white" />
+          <input id="ep-core" value="${esc(u.wandCore || '')}" placeholder="Núcleo de la varita" class="w-full rounded-xl bg-[#0b0811] border border-astrum-border px-3 py-2 text-white" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-sm">Guardar Cambios</button>
+        </form>
+      `);
+    }
+
+    function saveProfileEdit(e) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      u.firstName = document.getElementById('ep-first').value.trim();
+      u.lastName = document.getElementById('ep-last').value.trim();
+      if (u.role === 'alumno') {
+        u.course = document.getElementById('ep-course').value;
+        u.division = document.getElementById('ep-division').value;
+      }
+      u.birthday = document.getElementById('ep-bday').value;
+      u.wandWood = document.getElementById('ep-wood').value.trim();
+      u.wandCore = document.getElementById('ep-core').value.trim();
+      saveState();
+      closeModal();
+      render();
+      showToast('Perfil actualizado correctamente.', 'green');
+    }
+
+    /*************************************************************************
+     * VISTA 3: CONTROL TOTAL (SOLO DIRECCIÓN)
+     *************************************************************************/
+    function renderAdmin(user) {
+      if (user.role !== 'admin') return renderSalon(user);
+      const currentGreek = state.greekList[state.greekIndex] || state.greekList[0];
+
+      return `
+        <main class="max-w-5xl mx-auto px-3 sm:px-5 py-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-title text-2xl sm:text-3xl text-amber-200 font-bold">Panel de Control Total</h1>
+              <p class="text-xs text-gray-300">Ciclo actual: #${state.cycle} · Gestión completa de Casas, Usuarios, Retos e Imágenes.</p>
+            </div>
+            <button type="button" onclick="syncGoogleClassroom()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">📚 Sincronizar con Google Classroom</button>
+          </div>
+
+          <!-- Botones de Ciclo -->
+          <section class="violet-card rounded-3xl p-5 flex flex-wrap gap-2.5">
+            <button type="button" onclick="resetVioletClock()" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold transition">🔄 Poner en cero Reloj Violeta</button>
+            <button type="button" onclick="resetHousePoints()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">🏆 Resetear Puntos de Casas (Publicar Ganadora)</button>
+            <button type="button" onclick="startNewCycle()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold transition">✨ Nuevo Ciclo (Archivar Logros)</button>
+          </section>
+
+          <!-- Gestión Manual de Puntos -->
+          <section class="gold-card rounded-3xl p-5 space-y-3">
+            <h2 class="font-title text-lg text-amber-200 font-bold">Gestión Manual de Puntos</h2>
+            <form onsubmit="manualPointsAction(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+              <select id="mp-target" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">
+                <optgroup label="Casas">
+                  ${HOUSES.map(h => `<option value="house:${h.id}">Casa ${h.name}</option>`).join('')}
+                </optgroup>
+                <optgroup label="Usuarios">
+                  ${state.users.map(u => `<option value="user:${u.id}">${esc(u.firstName)} ${esc(u.lastName)}</option>`).join('')}
+                </optgroup>
+              </select>
+              <input id="mp-pts" type="number" required placeholder="Puntos (ej: 20 o -10)" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+              <input id="mp-reason" type="text" placeholder="Motivo" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+              <button type="submit" class="py-2 rounded-xl bg-amber-500 text-black font-bold">Aplicar Puntos</button>
+            </form>
+          </section>
+
+          <!-- Gestión de Usuarios (CRUD + Selectores de Casa y Rol + Botón -5) -->
+          <section class="gold-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="font-title text-lg text-amber-200 font-bold">Gestión de Usuarios (${state.users.length})</h2>
+              <button type="button" onclick="openNewUserModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold">+ Crear Usuario</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[700px]">
+                <thead class="text-amber-300/80 border-b border-white/10">
+                  <tr>
+                    <th class="py-2 pr-2">Usuario</th>
+                    <th class="py-2 pr-2">Rol</th>
+                    <th class="py-2 pr-2">Casa</th>
+                    <th class="py-2 pr-2">Pts</th>
+                    <th class="py-2 pr-2">Acciones Rápidas</th>
+                    <th class="py-2">Borrar</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${state.users.map(u => `
+                    <tr>
+                      <td class="py-2.5 pr-2 font-medium text-white">${esc(u.firstName)} ${esc(u.lastName)}<div class="text-[10px] text-gray-400">${esc(u.email)}</div></td>
+                      <td class="py-2.5 pr-2">
+                        <select onchange="changeUserRole('${u.id}', this.value)" class="bg-[#0e0b16] border border-astrum-border rounded-lg px-1.5 py-1 text-xs text-white">
+                          <option value="alumno" ${u.role==='alumno'?'selected':''}>Alumno</option>
+                          <option value="participante" ${u.role==='participante'?'selected':''}>Participante</option>
+                          <option value="admin" ${u.role==='admin'?'selected':''}>Dirección</option>
+                        </select>
+                      </td>
+                      <td class="py-2.5 pr-2">
+                        <select onchange="changeUserHouse('${u.id}', this.value)" class="bg-[#0e0b16] border border-astrum-border rounded-lg px-1.5 py-1 text-xs text-white">
+                          ${HOUSES.map(h => `<option value="${h.id}" ${u.house===h.id?'selected':''}>${h.name}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-2.5 pr-2 font-bold text-amber-300">${u.points || 0}</td>
+                      <td class="py-2.5 pr-2">
+                        <div class="flex gap-1">
+                          <button type="button" onclick="quickAward('${u.id}', -5, 'Ajuste manual (-5)')" class="px-2 py-1 rounded bg-red-900/80 border border-red-500/40 text-red-100 hover:bg-red-800 font-bold" title="Restar 5 puntos por error de carga">-5</button>
+                          <button type="button" onclick="quickAward('${u.id}', 10, 'Asistencia')" class="px-2 py-1 rounded bg-violet-900/70 text-violet-100 hover:bg-violet-800">+10</button>
+                          <button type="button" onclick="quickAward('${u.id}', 15, 'Participación')" class="px-2 py-1 rounded bg-sky-900/70 text-sky-100 hover:bg-sky-800">+15</button>
+                          <button type="button" onclick="quickAward('${u.id}', 20, 'Tarea entregada')" class="px-2 py-1 rounded bg-emerald-900/70 text-emerald-100 hover:bg-emerald-800">+20</button>
+                        </div>
+                      </td>
+                      <td class="py-2.5">
+                        ${u.id !== 'u_admin' ? `<button type="button" onclick="deleteUser('${u.id}')" class="px-2 py-1 rounded bg-red-950 text-red-300 border border-red-500/40 hover:bg-red-900">🗑️</button>` : '<span class="text-gray-500">—</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Imágenes y Contenido: Director, Mascota y Planta -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="gold-card rounded-3xl p-4 space-y-2.5 text-xs">
+              <h3 class="font-title text-sm text-amber-200 font-bold">👑 Avatar del Director</h3>
+              <label class="block cursor-pointer text-center py-2 rounded-xl bg-violet-900/60 border border-violet-400/40 text-violet-100 font-semibold">
+                Subir imagen (auto-comprimida)
+                <input type="file" accept="image/*" class="hidden" onchange="uploadAdminImage(event, 'director')" />
+              </label>
+              <button type="button" onclick="clearAdminImage('director')" class="w-full py-1.5 rounded-xl bg-white/5 text-gray-300">Restaurar corona</button>
+            </div>
+
+            <div class="gold-card rounded-3xl p-4 space-y-2 text-xs">
+              <h3 class="font-title text-sm text-amber-200 font-bold">🐾 Mascota del Mes</h3>
+              <input id="adm-pet-name" value="${esc(state.pet.name)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-2.5 py-1.5 text-white" />
+              <textarea id="adm-pet-story" rows="2" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-2.5 py-1.5 text-white">${esc(state.pet.story)}</textarea>
+              <label class="block cursor-pointer text-center py-1.5 rounded-xl bg-amber-900/60 border border-amber-400/40 text-amber-100 font-semibold">
+                Subir imagen (máx 480px)
+                <input type="file" accept="image/*" class="hidden" onchange="uploadAdminImage(event, 'pet')" />
+              </label>
+              <button type="button" onclick="savePetPlant('pet')" class="w-full py-1.5 rounded-xl bg-amber-500 text-black font-bold">Guardar Mascota</button>
+            </div>
+
+            <div class="gold-card rounded-3xl p-4 space-y-2 text-xs">
+              <h3 class="font-title text-sm text-emerald-200 font-bold">🌿 Planta del Mes</h3>
+              <input id="adm-plant-name" value="${esc(state.plant.name)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-2.5 py-1.5 text-white" />
+              <textarea id="adm-plant-story" rows="2" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-2.5 py-1.5 text-white">${esc(state.plant.story)}</textarea>
+              <label class="block cursor-pointer text-center py-1.5 rounded-xl bg-emerald-900/60 border border-emerald-400/40 text-emerald-100 font-semibold">
+                Subir imagen (máx 480px)
+                <input type="file" accept="image/*" class="hidden" onchange="uploadAdminImage(event, 'plant')" />
+              </label>
+              <button type="button" onclick="savePetPlant('plant')" class="w-full py-1.5 rounded-xl bg-emerald-500 text-black font-bold">Guardar Planta</button>
+            </div>
+          </section>
+
+          <!-- Editor Acertijo Diario (Con selector de modalidad) -->
+          <section class="gold-card rounded-3xl p-5 space-y-3 text-xs">
+            <h2 class="font-title text-lg text-amber-200 font-bold">Editor de Acertijo Diario</h2>
+            <form onsubmit="saveRiddleAdmin(event)" class="space-y-2.5">
+              <textarea id="adm-riddle-prompt" rows="2" required class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">${esc(state.riddle.prompt)}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="text-gray-400">Modalidad</label>
+                  <select id="adm-riddle-mode" onchange="toggleRiddleModeUI()" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">
+                    <option value="text" ${state.riddle.mode==='text'?'selected':''}>Respuesta escrita</option>
+                    <option value="options" ${state.riddle.mode==='options'?'selected':''}>4 Opciones (A, B, C, D)</option>
+                  </select>
+                </div>
+                <div id="adm-riddle-text-wrap" class="${state.riddle.mode==='options'?'hidden':''}">
+                  <label class="text-gray-400">Respuesta correcta</label>
+                  <input id="adm-riddle-answer" value="${esc(state.riddle.answer)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+                </div>
+              </div>
+              <div id="adm-riddle-opts-wrap" class="${state.riddle.mode==='options'?'':'hidden'} space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${[0,1,2,3].map(i => `<input id="adm-ropt-${i}" value="${esc(state.riddle.options?.[i] || '')}" placeholder="Opción ${['A','B','C','D'][i]}" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />`).join('')}
+                </div>
+                <select id="adm-riddle-correct-idx" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">
+                  ${['A','B','C','D'].map((l, i) => `<option value="${i}" ${state.riddle.correctIndex===i?'selected':''}>Correcta: Opción ${l}</option>`).join('')}
+                </select>
+              </div>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-black font-bold">Guardar Acertijo</button>
+            </form>
+          </section>
+
+          <!-- Editores: Anuncios, Desafío, Hechizo y Alfabeto Griego -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="gold-card rounded-3xl p-5 space-y-2">
+              <h3 class="font-title text-base text-amber-200 font-bold">Publicar Anuncio</h3>
+              <form onsubmit="publishAnnouncement(event)" class="space-y-2">
+                <input id="adm-ann-title" required placeholder="Título del anuncio" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+                <textarea id="adm-ann-body" required rows="2" placeholder="Mensaje..." class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white"></textarea>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-black font-bold">Publicar</button>
+              </form>
+            </div>
+
+            <div class="gold-card rounded-3xl p-5 space-y-2">
+              <h3 class="font-title text-base text-amber-200 font-bold">Desafío & Hechizo & Griego</h3>
+              <input id="adm-chal-p" value="${esc(state.challenge.prompt)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-1.5 text-white" placeholder="Pregunta del desafío" />
+              <input id="adm-chal-a" value="${esc(state.challenge.answer)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-1.5 text-white" placeholder="Respuesta desafío" />
+              <input id="adm-spell-d" value="${esc(state.spell.description)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-1.5 text-white" placeholder="Descripción hechizo" />
+              <input id="adm-spell-a" value="${esc(state.spell.answer)}" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-1.5 text-white" placeholder="Nombre hechizo" />
+              <div class="flex gap-2 items-center">
+                <select id="adm-greek-idx" class="flex-1 rounded-xl bg-[#0e0b16] border border-astrum-border px-2 py-1.5 text-white">
+                  ${state.greekList.map((g, idx) => `<option value="${idx}" ${idx===state.greekIndex?'selected':''}>${g.letter} — ${g.name}</option>`).join('')}
+                </select>
+                <input id="adm-greek-name" value="${esc(currentGreek.name)}" class="w-28 rounded-xl bg-[#0e0b16] border border-astrum-border px-2 py-1.5 text-white" />
+              </div>
+              <button type="button" onclick="saveChallengesBundle()" class="w-full py-2 rounded-xl bg-violet-600 text-white font-bold">Guardar Desafío, Hechizo y Griego</button>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    // Acciones de Control Total
+    function syncGoogleClassroom() {
+      showToast('Sincronización simulada completada con Google Classroom.', 'green');
+    }
+
+    function resetVioletClock() {
+      state.directorPoints = 0;
+      state.directorVotesCount = 0;
+      state.directorTotals = { energia: 0, alegria: 0, perfume: 0, outfit: 0, amabilidad: 0, paciencia: 0 };
+      saveState();
+      render();
+      showToast('Reloj Violeta puesto en cero.', 'violet');
+    }
+
+    function resetHousePoints() {
+      recalcBalancedPoints();
+      const ranking = [...HOUSES].sort((a, b) => (state.houses[b.id].balancedPoints || 0) - (state.houses[a.id].balancedPoints || 0));
+      const winner = ranking[0];
+      state.announcements.unshift({
+        id: 'a_' + Date.now(),
+        tag: `Cierre Ciclo #${state.cycle}`,
+        date: TODAY_ISO,
+        title: `🏆 ¡Casa Ganadora: ${winner.name} ${winner.icon}!`,
+        body: `Posiciones finales: 1° ${ranking[0].name}, 2° ${ranking[1].name}, 3° ${ranking[2].name}, 4° ${ranking[3].name}. ¡Los relojes vuelven a cero para el próximo desafío!`
+      });
+      HOUSES.forEach(h => { state.houses[h.id] = { rawPoints: 0, balancedPoints: 0 }; });
+      saveState();
+      render();
+      showToast(`Puntos reseteados. ${winner.name} fue publicada como Casa Ganadora.`, 'gold');
+    }
+
+    function startNewCycle() {
+      state.users.forEach(u => {
+        if (!u.cyclesArchive) u.cyclesArchive = [];
+        u.cyclesArchive.push({ cycle: state.cycle, points: u.points || 0, level: getLevel(u.points), streaks: { ...u.streaks } });
+        u.points = 0;
+        u.streaks = emptyStreaks();
+        u.daily = {};
+        u.history = [];
+      });
+      HOUSES.forEach(h => { state.houses[h.id] = { rawPoints: 0, balancedPoints: 0 }; });
+      state.cycle += 1;
+      saveState();
+      render();
+      showToast(`¡Nuevo Ciclo #${state.cycle} iniciado! Logros archivados en perfiles.`, 'violet');
+    }
+
+    function manualPointsAction(e) {
+      e.preventDefault();
+      const target = document.getElementById('mp-target').value;
+      const pts = parseInt(document.getElementById('mp-pts').value, 10) || 0;
+      const reason = document.getElementById('mp-reason').value.trim() || 'Ajuste de Dirección';
+      if (target.startsWith('house:')) {
+        const hid = target.replace('house:', '');
+        state.houses[hid].rawPoints = Math.max(0, (state.houses[hid].rawPoints || 0) + pts);
+        recalcBalancedPoints();
+        showToast(`${pts >= 0 ? '+' : ''}${pts} pts aplicados a Casa ${HOUSE_MAP[hid].name}.`, 'gold');
+      } else {
+        const uid = target.replace('user:', '');
+        const u = state.users.find(x => x.id === uid);
+        if (u) {
+          addPoints(u, pts, reason);
+          showToast(`${pts >= 0 ? '+' : ''}${pts} pts aplicados a ${u.firstName}.`, 'gold');
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function changeUserRole(uid, newRole) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      u.role = newRole;
+      recalcBalancedPoints();
+      saveState();
+      render();
+      showToast(`Rol de ${u.firstName} actualizado.`, 'violet');
+    }
+
+    function changeUserHouse(uid, houseId) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      u.house = houseId;
+      recalcBalancedPoints();
+      saveState();
+      render();
+      showToast(`Casa de ${u.firstName} cambiada a ${HOUSE_MAP[houseId].name}.`, 'gold');
+    }
+
+    function quickAward(uid, pts, reason) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      addPoints(u, pts, reason);
+      saveState();
+      render();
+      showToast(`${pts >= 0 ? '+' : ''}${pts} pts (${reason}) aplicados a ${u.firstName}.`, pts >= 0 ? 'green' : 'red');
+    }
+
+    function deleteUser(uid) {
+      state.users = state.users.filter(u => u.id !== uid);
+      recalcBalancedPoints();
+      saveState();
+      render();
+      showToast('Usuario eliminado.', 'red');
+    }
+
+    function openNewUserModal() {
+      showModal(`
+        <h3 class="font-title text-lg text-amber-200 font-bold mb-3">Crear Nuevo Usuario</h3>
+        <form onsubmit="createUserFromAdmin(event)" class="space-y-2 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="nu-first" required placeholder="Nombre" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+            <input id="nu-last" required placeholder="Apellido" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+          </div>
+          <input id="nu-email" type="email" required placeholder="Correo" class="w-full rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="nu-role" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">
+              <option value="alumno">Alumno</option>
+              <option value="participante">Participante</option>
+              <option value="admin">Dirección</option>
+            </select>
+            <select id="nu-house" class="rounded-xl bg-[#0e0b16] border border-astrum-border px-3 py-2 text-white">
+              ${HOUSES.map(h => `<option value="${h.id}">${h.name}</option>`).join('')}
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-sm">Crear Usuario</button>
+        </form>
+      `);
+    }
+
+    function createUserFromAdmin(e) {
+      e.preventDefault();
+      const nu = {
+        id: 'u_' + Date.now(),
+        firstName: document.getElementById('nu-first').value.trim(),
+        lastName: document.getElementById('nu-last').value.trim(),
+        email: document.getElementById('nu-email').value.trim().toLowerCase(),
+        password: '123',
+        role: document.getElementById('nu-role').value,
+        house: document.getElementById('nu-house').value,
+        course: '1°', division: 'A', birthday: '',
+        wandWood: 'Roble', wandCore: 'Pluma de Fénix',
+        points: 0, avatarType: 'preset', avatarPreset: 'av1', avatarUrl: '',
+        companionId: 'c1', needsSorting: false, streaks: emptyStreaks(), daily: {}, history: [], cyclesArchive: []
+      };
+      state.users.push(nu);
+      recalcBalancedPoints();
+      saveState();
+      closeModal();
+      render();
+      showToast(`Usuario ${nu.firstName} creado.`, 'green');
+    }
+
+    async function uploadAdminImage(e, target) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const maxDim = target === 'director' ? 320 : 480;
+      try {
+        const res = await compressAndResizeImage(file, maxDim, 0.72);
+        if (target === 'director') state.directorAvatarUrl = res.dataUrl;
+        if (target === 'pet') state.pet.imageUrl = res.dataUrl;
+        if (target === 'plant') state.plant.imageUrl = res.dataUrl;
+        saveState();
+        render();
+        showToast(`Imagen optimizada (${res.width}×${res.height}px · ${res.sizeKB} KB ${res.format}).`, 'green');
+      } catch (err) {
+        showToast(err.message || 'Error al procesar la imagen.', 'red');
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    function clearAdminImage(target) {
+      if (target === 'director') state.directorAvatarUrl = '';
+      if (target === 'pet') state.pet.imageUrl = '';
+      if (target === 'plant') state.plant.imageUrl = '';
+      saveState();
+      render();
+      showToast('Imagen restaurada.', 'gold');
+    }
+
+    function savePetPlant(target) {
+      if (target === 'pet') {
+        state.pet.name = document.getElementById('adm-pet-name').value.trim();
+        state.pet.story = document.getElementById('adm-pet-story').value.trim();
+      } else {
+        state.plant.name = document.getElementById('adm-plant-name').value.trim();
+        state.plant.story = document.getElementById('adm-plant-story').value.trim();
+      }
+      saveState();
+      render();
+      showToast('Datos actualizados.', 'green');
+    }
+
+    function toggleRiddleModeUI() {
+      const mode = document.getElementById('adm-riddle-mode').value;
+      document.getElementById('adm-riddle-text-wrap').classList.toggle('hidden', mode === 'options');
+      document.getElementById('adm-riddle-opts-wrap').classList.toggle('hidden', mode !== 'options');
+    }
+
+    function saveRiddleAdmin(e) {
+      e.preventDefault();
+      state.riddle.prompt = document.getElementById('adm-riddle-prompt').value.trim();
+      state.riddle.mode = document.getElementById('adm-riddle-mode').value;
+      state.riddle.answer = document.getElementById('adm-riddle-answer').value.trim();
+      state.riddle.options = [0,1,2,3].map(i => document.getElementById(`adm-ropt-${i}`).value.trim());
+      state.riddle.correctIndex = parseInt(document.getElementById('adm-riddle-correct-idx').value, 10) || 0;
+      saveState();
+      render();
+      showToast('Acertijo Diario guardado.', 'green');
+    }
+
+    function publishAnnouncement(e) {
+      e.preventDefault();
+      state.announcements.unshift({
+        id: 'a_' + Date.now(),
+        tag: 'Comunicado de Dirección',
+        date: TODAY_ISO,
+        title: document.getElementById('adm-ann-title').value.trim(),
+        body: document.getElementById('adm-ann-body').value.trim()
+      });
+      saveState();
+      render();
+      showToast('Anuncio publicado en El Gran Salón.', 'gold');
+    }
+
+    function saveChallengesBundle() {
+      state.challenge.prompt = document.getElementById('adm-chal-p').value.trim();
+      state.challenge.answer = document.getElementById('adm-chal-a').value.trim();
+      state.spell.description = document.getElementById('adm-spell-d').value.trim();
+      state.spell.answer = document.getElementById('adm-spell-a').value.trim();
+      state.greekIndex = parseInt(document.getElementById('adm-greek-idx').value, 10) || 0;
+      const gName = document.getElementById('adm-greek-name').value.trim();
+      if (gName && state.greekList[state.greekIndex]) {
+        state.greekList[state.greekIndex].name = gName;
+      }
+      saveState();
+      render();
+      showToast('Desafío, Hechizo y Alfabeto Griego guardados.', 'green');
+    }
+
+    /*************************************************************************
+     * MODALES Y RENDERIZADO GLOBAL
+     *************************************************************************/
+    function showModal(innerHtml) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="gold-card rounded-3xl w-full max-w-md p-5 relative">
+            <button type="button" onclick="closeModal()" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/10 text-white text-xs hover:bg-white/20">✕</button>
+            ${innerHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function render() {
+      applyTheme();
+      const app = document.getElementById('app');
+      const user = getCurrentUser();
+      if (!user) {
+        app.innerHTML = renderAuthScreen();
+        return;
+      }
+      if (user.needsSorting) {
+        app.innerHTML = renderSortingScreen(user);
+        return;
+      }
+      let content = '';
+      if (state.activeTab === 'perfil') content = renderProfile(user);
+      else if (state.activeTab === 'admin' && user.role === 'admin') content = renderAdmin(user);
+      else content = renderSalon(user);
+
+      app.innerHTML = renderHeader(user) + content;
+    }
+
+    window.onload = function () {
+      render();
+    };
   </script>
 </body>
 </html>
