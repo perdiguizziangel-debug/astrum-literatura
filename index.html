@@ -1,25 +1,291 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASTRUM — Escuela Martín Güemes</title>
-  <link rel="stylesheet" href="./src/styles/theme.css" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --panel-2: #191f2e;
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #c9a86a;
+      --ok: #38c172;
+      --warn: #e5a93c;
+      --phoenix: #e05a47;
+      --hipocampus: #3b82f6;
+      --unicornius: #a855f7;
+      --vipera: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #171c2b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 1.65rem; letter-spacing: 0.12em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line);
+      padding: 8px 12px; border-radius: 999px; font-size: 0.85rem;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 14px; padding: 16px;
+    }
+    .house-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .house-name { font-weight: 700; font-size: 1.05rem; }
+    .pill { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .score { font-size: 1.6rem; font-weight: 800; margin: 6px 0 10px; }
+    .bar-bg { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.35s ease; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    button, select, input {
+      font: inherit; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text); padding: 9px 12px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #111; border-color: transparent; }
+
+    h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 5px; }
+    input, select { width: 100%; }
+    .log {
+      margin-top: 12px; font-size: 0.88rem; color: var(--muted);
+      background: var(--panel-2); padding: 10px 12px; border-radius: 10px;
+      max-height: 170px; overflow-y: auto;
+    }
+    .log div { padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+    .log div:last-child { border-bottom: 0; }
+  </style>
 </head>
 <body>
-  <main id="app" style="max-width:780px;margin:40px auto;padding:24px;">
-    <h1>ASTRUM</h1>
-    <p>Repositorio base preparado para GitHub + Vercel + Supabase.</p>
-    <p id="status">Verificando configuración de Supabase...</p>
-  </main>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>ASTRUM</h1>
+        <p>Escuela Martín Güemes · Gamificación Literaria (4.º, 5.º y 6.º año)</p>
+      </div>
+      <div class="badge" id="statusBadge">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Verificando Supabase…</span>
+      </div>
+    </header>
+
+    <section class="grid-4" id="housesGrid"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Asistencia QR / Registro rápido</h2>
+        <label for="studentCode">Legajo o código QR del alumno</label>
+        <input id="studentCode" placeholder="Ej.: MG-5A-014" />
+
+        <label for="courseSelect">Curso y orientación</label>
+        <select id="courseSelect">
+          <option value="4° Arte">4.º año — Arte</option>
+          <option value="4° Naturales">4.º año — Naturales</option>
+          <option value="5° Economía">5.º año — Economía</option>
+          <option value="6° Arte">6.º año — Arte</option>
+          <option value="6° Naturales">6.º año — Naturales</option>
+        </select>
+
+        <label for="houseSelect">Casa asignada</label>
+        <select id="houseSelect">
+          <option value="Phoenix">Phoenix</option>
+          <option value="Hipocampus">Hipocampus</option>
+          <option value="Unicornius">Unicornius</option>
+          <option value="Vipera">Vipera</option>
+        </select>
+
+        <div class="btn-row">
+          <button class="primary" id="registerBtn">Registrar +10 pts</button>
+          <button id="resetDemoBtn">Reiniciar relojes locales</button>
+        </div>
+        <div class="log" id="activityLog"></div>
+      </div>
+
+      <div class="card">
+        <h2>Trivia literaria del día</h2>
+        <p id="triviaPrompt" style="margin-top:0; color:var(--muted);">
+          En <em>La historia sin fin</em>, ¿qué objeto permite a Bastián nombrar a la Emperatriz Infantil?
+        </p>
+        <div class="btn-row" id="triviaOptions"></div>
+        <p id="triviaFeedback" style="margin-top:12px; font-weight:600;"></p>
+        <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;" />
+        <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+          Proyecto: <strong>astrum-martin-guemes</strong> · Bucket: <strong>astrum-media</strong>.
+          Los puntajes locales se guardan en este navegador y pueden sincronizarse con tu tabla de Supabase.
+        </p>
+      </div>
+    </section>
+  </div>
+
   <script type="module">
-    import { isSupabaseConfigured, SUPABASE_CONFIG } from "./src/lib/supabaseClient.js";
-    const el = document.getElementById("status");
-    if (isSupabaseConfigured()) {
-      el.textContent = `Conectado a ${SUPABASE_CONFIG.url} (bucket: ${SUPABASE_CONFIG.mediaBucket}).`;
-    } else {
-      el.textContent = `URL lista (${SUPABASE_CONFIG.url}). Completá SUPABASE_ANON_KEY en src/lib/supabaseClient.js o en las variables de Vercel.`;
+    import { SUPABASE_CONFIG, isSupabaseConfigured } from "./src/lib/supabaseClient.js";
+
+    const STORAGE_KEY = "astrum_mg_state_v1";
+    const HOUSES = [
+      { id: "Phoenix", color: "var(--phoenix)", lema: "Renacer" },
+      { id: "Hipocampus", color: "var(--hipocampus)", lema: "Marea" },
+      { id: "Unicornius", color: "var(--unicornius)", lema: "Visión" },
+      { id: "Vipera", color: "var(--vipera)", lema: "Astucia" }
+    ];
+
+    const defaultState = () => ({
+      scores: { Phoenix: 120, Hipocampus: 110, Unicornius: 135, Vipera: 105 },
+      logs: ["Sistema iniciado para Escuela Martín Güemes."]
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, scores: { ...defaultState().scores, ...(parsed.scores || {}) } };
+      } catch {
+        return defaultState();
+      }
     }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      state.logs = [`[${time}] ${msg}`, ...state.logs].slice(0, 25);
+      saveState();
+      renderLogs();
+    }
+
+    function renderHouses() {
+      const grid = document.getElementById("housesGrid");
+      const maxVal = Math.max(200, ...Object.values(state.scores));
+      grid.innerHTML = HOUSES.map((h) => {
+        const pts = state.scores[h.id] ?? 0;
+        const pct = Math.min(100, Math.round((pts / maxVal) * 100));
+        return `
+          <div class="card">
+            <div class="house-head">
+              <span class="house-name">${h.id}</span>
+              <span class="pill">${h.lema}</span>
+            </div>
+            <div class="score">${pts} pts</div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%; background:${h.color};"></div>
+            </div>
+            <div class="btn-row">
+              <button data-house="${h.id}" data-delta="5">+5</button>
+              <button data-house="${h.id}" data-delta="15">+15</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("button[data-house]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const house = btn.dataset.house;
+          const delta = Number(btn.dataset.delta);
+          state.scores[house] = (state.scores[house] || 0) + delta;
+          saveState();
+          addLog(`+${delta} pts para ${house} (reloj manual).`);
+          renderHouses();
+        });
+      });
+    }
+
+    function renderLogs() {
+      document.getElementById("activityLog").innerHTML =
+        state.logs.map((line) => `<div>${line}</div>`).join("");
+    }
+
+    function renderTrivia() {
+      const options = [
+        { label: "AURYN", correct: true },
+        { label: "El espejo de Erised", correct: false },
+        { label: "La brújula dorada", correct: false }
+      ];
+      const box = document.getElementById("triviaOptions");
+      const fb = document.getElementById("triviaFeedback");
+      box.innerHTML = "";
+      options.forEach((opt) => {
+        const b = document.createElement("button");
+        b.textContent = opt.label;
+        b.addEventListener("click", () => {
+          const house = document.getElementById("houseSelect").value;
+          if (opt.correct) {
+            state.scores[house] = (state.scores[house] || 0) + 10;
+            saveState();
+            renderHouses();
+            fb.style.color = "var(--ok)";
+            fb.textContent = `¡Correcto! +10 pts sumados a ${house}.`;
+            addLog(`Trivia acertada: +10 pts a ${house}.`);
+          } else {
+            fb.style.color = "var(--warn)";
+            fb.textContent = "Casi: revisá el medallón de Fantasía.";
+          }
+        });
+        box.appendChild(b);
+      });
+    }
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      const code = document.getElementById("studentCode").value.trim() || "SIN-LEGAJO";
+      const course = document.getElementById("courseSelect").value;
+      const house = document.getElementById("houseSelect").value;
+      state.scores[house] = (state.scores[house] || 0) + 10;
+      saveState();
+      renderHouses();
+      addLog(`Asistencia ${code} (${course}) → +10 pts a ${house}.`);
+      document.getElementById("studentCode").value = "";
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state = defaultState();
+      saveState();
+      renderHouses();
+      renderLogs();
+    });
+
+    function checkSupabaseStatus() {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      const configured = typeof isSupabaseConfigured === "function" && isSupabaseConfigured();
+      if (configured && SUPABASE_CONFIG?.url) {
+        dot.classList.add("ok");
+        text.textContent = `Conectado · ${SUPABASE_CONFIG.mediaBucket || "astrum-media"}`;
+      } else {
+        text.textContent = "Modo local · revisar supabaseClient.js";
+      }
+    }
+
+    checkSupabaseStatus();
+    renderHouses();
+    renderLogs();
+    renderTrivia();
   </script>
 </body>
 </html>
