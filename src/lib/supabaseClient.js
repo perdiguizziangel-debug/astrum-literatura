@@ -4,7 +4,7 @@
 
 export const SUPABASE_CONFIG = {
   url: (typeof window !== "undefined" && window.ASTRUM_ENV?.SUPABASE_URL) || "https://xribyrtxpqcuvohlvyfc.supabase.co",
-  anonKey: (typeof window !== "undefined" && window.ASTRUM_ENV?.SUPABASE_ANON_KEY) || "PEGAR_AQUI_TU_ANON_PUBLIC_KEY",
+  anonKey: (typeof window !== "undefined" && window.ASTRUM_ENV?.SUPABASE_ANON_KEY) || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyaWJ5cnR4cHFjdXZvaGx2eWZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYwMzYsImV4cCI6MjExMzUxMjAzNn0.W4jaRxbSLzqNmVP0zj8XbIFTsI3hxH6r47-PEF5EuEQ",
   mediaBucket: "astrum-media",
 };
 
